@@ -4,9 +4,9 @@
 // drawn here. Nothing is sent anywhere. The address picks a scene and the profile in use:
 //   ?scene=playing (the default) | stopped | searching | driver | refused | menu | nopad
 //   &profile=keyboard-wasd (the default) | keyboard-arrows | gamepad | mouse | ...
-//   &pro=crisp (the default: Raven Suite Pro on, with Crisp text) | none | expired | unconfirmed | old
-//   &filter=crisp | area | bilinear | ... (the profile's scaling; the default: as it comes)
-// (nopad: playing, with the gamepad's driver missing. pro=old: Pro on, from before Crisp text.)
+//   &pro=downscaling (the default: Raven Suite Pro on, with Downscaling) | none | expired | unconfirmed | old
+//   &filter=downscaling | area | bilinear | ... (the profile's scaling; the default: as it comes)
+// (nopad: playing, with the gamepad's driver missing. pro=old: Pro on, from before Downscaling.)
 
 import { pspColour } from './format.ts'
 import sampleJson from './sample-setup.json'
@@ -36,10 +36,10 @@ const windows: WindowInfo[] = [
 let buttons = playingScene ? BTN.cross | BTN.right : 0
 let stick: [number, number] = playingScene ? [214, 128] : [128, 128]
 let playing = playingScene || scene === 'menu'
-const proQuery = query.get('pro') ?? 'crisp'
+const proQuery = query.get('pro') ?? 'downscaling'
 const pro: Status['pro'] = {
-  standing: proQuery === 'crisp' || proQuery === 'old' ? 'on' : (['none', 'expired', 'unconfirmed'].includes(proQuery) ? proQuery : 'none') as Status['pro']['standing'],
-  crispText: proQuery === 'crisp',
+  standing: proQuery === 'downscaling' || proQuery === 'old' ? 'on' : (['none', 'expired', 'unconfirmed'].includes(proQuery) ? proQuery : 'none') as Status['pro']['standing'],
+  downscaling: proQuery === 'downscaling',
 }
 /** The ViGEmBus setup, acted out (Install ViGEmBus in the nopad scene). */
 let vigemSetup: Status['vigemSetup'] = ''

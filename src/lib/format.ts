@@ -173,20 +173,20 @@ export function padNote(s: Status): { text: string; tone: 'info' | 'warn' } {
   }
 }
 
-/** The line under Scaling while the profile asks for Crisp text: what it does, or, without Raven
+/** The line under Scaling while the profile asks for Downscaling: what it does, or, without Raven
  *  Suite Pro, that it is Pro and what the picture uses instead. `about`: show the button that
  *  opens Pro's page on the website. */
-export function crispNote(filter: Filter, pro: ProStatus | undefined): { text: string; tone: 'info' | 'warn'; about: boolean } {
-  if (filter !== 'crisp') return { text: '', tone: 'info', about: false }
-  if (pro?.crispText) {
+export function downscalingNote(filter: Filter, pro: ProStatus | undefined): { text: string; tone: 'info' | 'warn'; about: boolean } {
+  if (filter !== 'downscaling') return { text: '', tone: 'info', about: false }
+  if (pro?.downscaling) {
     return {
-      text: 'Crisp text: after the picture is made smaller, its lettering and outlines are sharpened, so the small text of a 1080p or 720p game stays readable on the PSP. Thank you for supporting the project.',
+      text: 'Downscaling: after the picture is made smaller, its lettering and outlines are sharpened, so the small text of a 1080p or 720p game stays readable on the PSP. Thank you for supporting the project.',
       tone: 'info',
       about: false,
     }
   }
   const instead = ' Until then the picture is made smaller with Sharp (area).'
-  const lead = 'Crisp text is part of Raven Suite Pro, the thank-you for people who support the project.'
+  const lead = 'Downscaling is part of Raven Suite Pro, the thank-you for people who support the project.'
   switch (pro?.standing) {
     case 'expired':
       return {
@@ -198,7 +198,7 @@ export function crispNote(filter: Filter, pro: ProStatus | undefined): { text: s
       return { text: `${lead} Raven Suite's Pro on this PC could not be confirmed: open Raven Suite and look at its Pro page.${instead}`, tone: 'warn', about: false }
     case 'on':
       return {
-        text: `${lead} Pro is on, but from before Crisp text came: Raven Suite renews it by itself within three days while the PC is online, and PSP-Controller then finds it.${instead}`,
+        text: `${lead} Pro is on, but from before Downscaling came: Raven Suite renews it by itself within three days while the PC is online, and PSP-Controller then finds it.${instead}`,
         tone: 'warn',
         about: false,
       }

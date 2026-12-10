@@ -1,9 +1,9 @@
 // What the Rust core sends (src-tauri/src/commands.rs, engine.rs, profiles.rs), as TypeScript.
 
 export type StickMode = 'keys' | 'mouse' | 'padLeft' | 'padRight' | 'off'
-/** How the picture is made smaller: area (exact averages), nearest, or crisp (Crisp text: area, then
+/** How the picture is made smaller: area (exact averages), nearest, or downscaling (Downscaling: area, then
  *  sharpened; Raven Suite Pro). */
-export type Filter = 'area' | 'nearest' | 'crisp'
+export type Filter = 'area' | 'nearest' | 'downscaling'
 
 export interface Profile {
   id: string
@@ -190,8 +190,8 @@ export type ProStanding = 'none' | 'on' | 'expired' | 'unconfirmed'
 
 export interface ProStatus {
   standing: ProStanding
-  /** Pro unlocks Crisp text (control.crisp-text). */
-  crispText: boolean
+  /** Pro unlocks Downscaling (control.downscaling). */
+  downscaling: boolean
 }
 
 /** The PSP's buttons (proto.rs, btn). */

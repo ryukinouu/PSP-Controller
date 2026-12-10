@@ -180,12 +180,12 @@ pub struct Status {
     pub pro: ProStatus,
 }
 
-/// Raven Suite Pro, for the window: how it stands, and whether it unlocks Crisp text.
+/// Raven Suite Pro, for the window: how it stands, and whether it unlocks Downscaling.
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ProStatus {
     pub standing: crate::pro::Standing,
-    pub crisp_text: bool,
+    pub downscaling: bool,
 }
 
 struct Session {
@@ -479,7 +479,7 @@ impl Engine {
             key_log: st.key_log.iter().cloned().collect(),
             driver_busy: st.driver_busy,
             vigem_setup: st.vigem_setup,
-            pro: ProStatus { standing: st.pro.standing, crisp_text: st.pro.unlocks(crate::pro::CRISP_TEXT) },
+            pro: ProStatus { standing: st.pro.standing, downscaling: st.pro.unlocks(crate::pro::DOWNSCALING) },
         }
     }
 
@@ -777,9 +777,9 @@ fn look_at_pro(inner: &Inner) {
     let pro = inner.pro.lock().unwrap_or_else(|e| e.into_inner()).get().clone();
     let mut st = inner.lock();
     if st.pro != pro {
-        let crisp = pro.unlocks(crate::pro::CRISP_TEXT);
+        let sharp = pro.unlocks(crate::pro::DOWNSCALING);
         match pro.standing {
-            crate::pro::Standing::On => crate::log!("Raven Suite Pro: on{}", if crisp { ", with Crisp text" } else { ", without Crisp text (the hub has not renewed it since Crisp text came)" }),
+            crate::pro::Standing::On => crate::log!("Raven Suite Pro: on{}", if sharp { ", with Downscaling" } else { ", without Downscaling (the hub has not renewed it since Downscaling came)" }),
             crate::pro::Standing::None => crate::log!("Raven Suite Pro: not on this PC"),
             crate::pro::Standing::Expired => crate::log!("Raven Suite Pro: paused (not renewed for 30 days)"),
             crate::pro::Standing::Unconfirmed => crate::log!("Raven Suite Pro: the entitlement does not count on this PC"),
@@ -788,11 +788,11 @@ fn look_at_pro(inner: &Inner) {
     }
 }
 
-/// The filter the picture is scaled with: the profile's, but Crisp text only while Raven Suite
-/// Pro unlocks it (else the area filter, which Crisp text starts from).
+/// The filter the picture is scaled with: the profile's, but Downscaling only while Raven Suite
+/// Pro unlocks it (else the area filter, which Downscaling starts from).
 fn filter_for(st: &St) -> crate::scale::Filter {
     match st.profile.filter {
-        crate::scale::Filter::Crisp if !st.pro.unlocks(crate::pro::CRISP_TEXT) => crate::scale::Filter::Area,
+        crate::scale::Filter::Downscaling if !st.pro.unlocks(crate::pro::DOWNSCALING) => crate::scale::Filter::Area,
         f => f,
     }
 }
@@ -1102,12 +1102,12 @@ fn follow_game(inner: &Arc<Inner>, now: u64) {
                 Ok(c) if wanted => {
                     let what = if key.target == Target::Screen { "the main screen" } else { "the game's window" };
                     let filter = match key.filter {
-                        crate::scale::Filter::Area if st.profile.filter == crate::scale::Filter::Crisp => {
-                            "exact averages (the profile's Crisp text needs Raven Suite Pro)"
+                        crate::scale::Filter::Area if st.profile.filter == crate::scale::Filter::Downscaling => {
+                            "exact averages (the profile's Downscaling needs Raven Suite Pro)"
                         }
                         crate::scale::Filter::Area => "exact averages",
                         crate::scale::Filter::Nearest => "nearest pixel",
-                        crate::scale::Filter::Crisp => "exact averages, sharpened for text (Crisp text)",
+                        crate::scale::Filter::Downscaling => "exact averages, sharpened for text (Downscaling)",
                     };
                     let fill = if key.fill { "filling the screen when the shape is close" } else { "keeping its shape" };
                     crate::log!("the picture: capturing {what}, up to {} a second, {filter}, {fill}", key.max_fps);

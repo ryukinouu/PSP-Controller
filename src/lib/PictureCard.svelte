@@ -3,7 +3,7 @@
   // with its program), the whole screen, or the test picture; whether the picture and the
   // sound go to the PSP, and how the picture is made to fit.
   import { openProPage } from './api.ts'
-  import { choiceLabel, crispNote, gameLabel, windowLabel } from './format.ts'
+  import { choiceLabel, downscalingNote, gameLabel, windowLabel } from './format.ts'
   import Icon from './Icon.svelte'
   import { app, choose, currentProfile, editProfile, refreshWindows, setKeysOnlyToGame } from './store.svelte.ts'
   import type { Choice, Filter } from './types.ts'
@@ -11,8 +11,8 @@
   const profile = $derived(currentProfile())
   const choice = $derived(app.setup?.choice ?? null)
   const s = $derived(app.status)
-  // Crisp text (Raven Suite Pro): what it does, or why the picture uses Sharp (area) meanwhile.
-  const crisp = $derived(profile ? crispNote(profile.filter, s?.pro) : null)
+  // Downscaling (Raven Suite Pro): what it does, or why the picture uses Sharp (area) meanwhile.
+  const note = $derived(profile ? downscalingNote(profile.filter, s?.pro) : null)
   const demo = $derived(!!app.setup?.demo)
   const same = (a: string, b: string | undefined) => a.toLowerCase() === (b ?? '').toLowerCase()
 
@@ -124,7 +124,7 @@
         <select class="choice" value={profile.filter} onchange={(e) => editProfile((p) => (p.filter = e.currentTarget.value as Filter))}>
           <option value="area">Sharp (area)</option>
           <option value="nearest">Blocky (nearest)</option>
-          <option value="crisp">Crisp text (Pro)</option>
+          <option value="downscaling">Downscaling (Pro)</option>
         </select>
       </label>
       <label>
@@ -136,11 +136,11 @@
         </select>
       </label>
     </div>
-    {#if crisp?.text}
-      <div class="pro-note" class:locked={crisp.tone === 'warn'}>
+    {#if note?.text}
+      <div class="pro-note" class:locked={note.tone === 'warn'}>
         <span class="pill">Pro</span>
-        <p>{crisp.text}</p>
-        {#if crisp.about}
+        <p>{note.text}</p>
+        {#if note.about}
           <button class="btn btn-ghost btn-s" onclick={() => void openProPage()}>About Pro</button>
         {/if}
       </div>

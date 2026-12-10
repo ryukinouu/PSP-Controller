@@ -1,4 +1,4 @@
-//! Raven Suite Pro, as PSP-Controller sees it: whether this PC's entitlement unlocks Crisp text.
+//! Raven Suite Pro, as PSP-Controller sees it: whether this PC's entitlement unlocks Downscaling.
 //!
 //! The hub (Raven Suite) keeps the entitlement, a note signed by Raven Suite's licence service,
 //! in `%APPDATA%\Raven Suite\entitlement.json`; this module reads that file and checks it as
@@ -22,8 +22,8 @@ pub const PUBLIC_KEY: [u8; 32] = [
     0xd7, 0xe1, 0xdf, 0x63, 0xea, 0x1e, 0x1c, 0x25, 0x4e, 0x83, 0x72, 0x7a, 0x27, 0x28, 0xef, 0xfe,
 ];
 
-/// PSP-Controller's Pro feature: the Crisp text scaling (scale.rs, `Filter::Crisp`).
-pub const CRISP_TEXT: &str = "control.crisp-text";
+/// PSP-Controller's Pro feature: the Downscaling scaling (scale.rs, `Filter::Downscaling`).
+pub const DOWNSCALING: &str = "control.downscaling";
 
 const DAY: u64 = 24 * 60 * 60;
 
@@ -306,7 +306,7 @@ mod tests {
         let pro = check(SAMPLE, &test_key, Some(device), NOW);
         assert_eq!(pro.standing, Standing::On);
         assert!(pro.unlocks("project.upscaling") && pro.unlocks("read.catalogs"));
-        assert!(!pro.unlocks(CRISP_TEXT), "the sample has no Controller feature");
+        assert!(!pro.unlocks(DOWNSCALING), "the sample has no Controller feature");
         // From an hour before it was issued (a day of slack) to the second before it expires.
         assert_eq!(check(SAMPLE, &test_key, Some(device), 1_796_731_200).standing, Standing::On);
         assert_eq!(check(SAMPLE, &test_key, Some(device), 1_796_731_199).standing, Standing::Unconfirmed);
@@ -319,18 +319,18 @@ mod tests {
     }
 
     #[test]
-    fn crisp_text_is_unlocked_only_by_a_good_entitlement_that_names_it() {
-        let with = entitlement(r#""project.upscaling","control.crisp-text""#, DEVICE, NOW);
+    fn downscaling_is_unlocked_only_by_a_good_entitlement_that_names_it() {
+        let with = entitlement(r#""project.upscaling","control.downscaling""#, DEVICE, NOW);
         let without = entitlement(r#""project.upscaling""#, DEVICE, NOW);
-        assert!(check(&with, &key(), Some(DEVICE), NOW).unlocks(CRISP_TEXT));
-        assert!(!check(&without, &key(), Some(DEVICE), NOW).unlocks(CRISP_TEXT));
-        assert!(!check(&with, &key(), Some(DEVICE), NOW + 30 * DAY).unlocks(CRISP_TEXT), "expired");
-        assert!(!check(&with, &PUBLIC_KEY, Some(DEVICE), NOW).unlocks(CRISP_TEXT), "signed by someone else");
+        assert!(check(&with, &key(), Some(DEVICE), NOW).unlocks(DOWNSCALING));
+        assert!(!check(&without, &key(), Some(DEVICE), NOW).unlocks(DOWNSCALING));
+        assert!(!check(&with, &key(), Some(DEVICE), NOW + 30 * DAY).unlocks(DOWNSCALING), "expired");
+        assert!(!check(&with, &PUBLIC_KEY, Some(DEVICE), NOW).unlocks(DOWNSCALING), "signed by someone else");
     }
 
     #[test]
     fn a_changed_byte_unreadable_files_and_other_versions_are_refused() {
-        let good = entitlement(r#""control.crisp-text""#, DEVICE, NOW);
+        let good = entitlement(r#""control.downscaling""#, DEVICE, NOW);
         let v: Value = serde_json::from_str(&good).unwrap();
         let mut payload = URL_SAFE_NO_PAD.decode(v["payload"].as_str().unwrap()).unwrap();
         let n = payload.len() - 2;
@@ -344,16 +344,16 @@ mod tests {
         let padded = good.replacen(r#"","signature""#, r#"==","signature""#, 1);
         assert_eq!(refused(&padded), Standing::Unconfirmed, "padding is not part of the format");
         for payload in [
-            format!(r#"{{"v":2,"features":["control.crisp-text"],"device":"{DEVICE}","issued":{NOW},"expires":{}}}"#, NOW + DAY),
-            format!(r#"{{"features":["control.crisp-text"],"device":"{DEVICE}","issued":{NOW},"expires":{}}}"#, NOW + DAY),
-            format!(r#"{{"v":1,"features":["control.crisp-text"],"device":"{DEVICE}","issued":-5,"expires":{}}}"#, NOW + DAY),
+            format!(r#"{{"v":2,"features":["control.downscaling"],"device":"{DEVICE}","issued":{NOW},"expires":{}}}"#, NOW + DAY),
+            format!(r#"{{"features":["control.downscaling"],"device":"{DEVICE}","issued":{NOW},"expires":{}}}"#, NOW + DAY),
+            format!(r#"{{"v":1,"features":["control.downscaling"],"device":"{DEVICE}","issued":-5,"expires":{}}}"#, NOW + DAY),
             "not json".to_string(),
         ] {
             assert_eq!(refused(&seal(&payload)), Standing::Unconfirmed, "{payload}");
         }
         // Fields it does not know are fine.
-        let extra = seal(&format!(r#"{{"v":1,"features":["control.crisp-text"],"device":"{DEVICE}","issued":{NOW},"expires":{},"seats":3}}"#, NOW + DAY));
-        assert!(check(&extra, &key(), Some(DEVICE), NOW).unlocks(CRISP_TEXT));
+        let extra = seal(&format!(r#"{{"v":1,"features":["control.downscaling"],"device":"{DEVICE}","issued":{NOW},"expires":{},"seats":3}}"#, NOW + DAY));
+        assert!(check(&extra, &key(), Some(DEVICE), NOW).unlocks(DOWNSCALING));
     }
 
     #[test]
@@ -365,11 +365,11 @@ mod tests {
         let mut w = Watch::with(Some(path.clone()), Some(DEVICE.into()), key());
         assert_eq!(w.get_at(NOW).standing, Standing::None);
 
-        std::fs::write(&path, entitlement(r#""control.crisp-text""#, DEVICE, NOW)).unwrap();
-        assert!(w.get_at(NOW).unlocks(CRISP_TEXT), "a new file is read at once");
+        std::fs::write(&path, entitlement(r#""control.downscaling""#, DEVICE, NOW)).unwrap();
+        assert!(w.get_at(NOW).unlocks(DOWNSCALING), "a new file is read at once");
 
         // Replaced by one for another PC (a different length, so a changed stamp for sure).
-        std::fs::write(&path, entitlement(r#""control.crisp-text","x""#, "ffffffffffffffffffffffffffffffff", NOW)).unwrap();
+        std::fs::write(&path, entitlement(r#""control.downscaling","x""#, "ffffffffffffffffffffffffffffffff", NOW)).unwrap();
         assert_eq!(w.get_at(NOW).standing, Standing::Unconfirmed);
 
         std::fs::remove_file(&path).unwrap();

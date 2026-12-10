@@ -13,7 +13,7 @@
 //!   but at 1.33 game pixels per PSP pixel every fourth column and row of the game is dropped,
 //!   so thin strokes come and go as the picture moves. Offered for games whose picture is a
 //!   whole multiple of the PSP's.
-//! * `Crisp` (Crisp text, Raven Suite Pro): `Area`, then the small picture is sharpened where
+//! * `Downscaling` (Raven Suite Pro): `Area`, then the small picture is sharpened where
 //!   it has strong edges (see `sharpen`). A game drawn at 1920x1080 or 1280x720 is made four or
 //!   nearly three times smaller, and its lettering, strokes of two or three pixels, comes out
 //!   as faint grey smears: each stroke covers part of a PSP pixel and is averaged with the
@@ -30,9 +30,9 @@ pub enum Filter {
     #[default]
     Area,
     Nearest,
-    /// Crisp text: `Area`, then sharpened (a Raven Suite Pro feature: the engine uses it only
+    /// Downscaling: `Area`, then sharpened (a Raven Suite Pro feature: the engine uses it only
     /// while Pro unlocks it, and `Area` otherwise).
-    Crisp,
+    Downscaling,
 }
 
 // Profiles keep the filter by name. One this version does not know (from a newer version) is
@@ -42,7 +42,7 @@ impl<'de> serde::Deserialize<'de> for Filter {
         let v = serde_json::Value::deserialize(d)?;
         Ok(match v.as_str() {
             Some("nearest") => Filter::Nearest,
-            Some("crisp") => Filter::Crisp,
+            Some("downscaling") => Filter::Downscaling,
             _ => Filter::Area,
         })
     }
@@ -123,7 +123,7 @@ pub struct Scaler {
     ys: Vec<Vec<(u32, u32)>>,
     place: (usize, usize, usize, usize),
     acc: Vec<u32>,
-    /// `Crisp`: the area filter's result, before it is sharpened (8-bit channels, unrounded).
+    /// `Downscaling`: the area filter's result, before it is sharpened (8-bit channels, unrounded).
     work: Vec<f32>,
 }
 
@@ -162,7 +162,7 @@ impl Scaler {
             self.xs = taps(w, pw, filter);
             self.ys = taps(h, ph, filter);
             self.acc = vec![0; pw * 3];
-            self.work = if filter == Filter::Crisp { vec![0.0; pw * ph * 3] } else { Vec::new() };
+            self.work = if filter == Filter::Downscaling { vec![0.0; pw * ph * 3] } else { Vec::new() };
         }
         let (px, py, pw, ph) = self.place;
         out[..PIC_W * PIC_H].fill(0);
@@ -185,7 +185,7 @@ impl Scaler {
                     a[2] += (b >> 4) * wy;
                 }
             }
-            if filter == Filter::Crisp {
+            if filter == Filter::Downscaling {
                 let line = &mut self.work[oy * pw * 3..(oy + 1) * pw * 3];
                 for (w, &a) in line.iter_mut().zip(&self.acc) {
                     *w = a as f32 * (1.0 / (1u32 << 20) as f32);
@@ -199,15 +199,15 @@ impl Scaler {
                 *o = psp_colour((a[0] + round) >> 20, (a[1] + round) >> 20, (a[2] + round) >> 20);
             }
         }
-        if filter == Filter::Crisp {
-            sharpen(&self.work, pw, ph, &Crispness::TEXT, |x, y, r, g, b| out[(py + y) * PIC_W + px + x] = psp_colour(r, g, b));
+        if filter == Filter::Downscaling {
+            sharpen(&self.work, pw, ph, &Sharpness::TEXT, |x, y, r, g, b| out[(py + y) * PIC_W + px + x] = psp_colour(r, g, b));
         }
     }
 }
 
 /// How `sharpen` sharpens.
 #[derive(Debug, Clone, Copy)]
-pub struct Crispness {
+pub struct Sharpness {
     /// How much of a pixel's difference from its four neighbours' average is added to it.
     pub amount: f32,
     /// Where the picture's local contrast (the biggest change of a channel among a pixel and its
@@ -220,10 +220,10 @@ pub struct Crispness {
     pub overshoot: f32,
 }
 
-impl Crispness {
-    /// Crisp text's setting, chosen on lettering made three and four times smaller (the tests'
-    /// `crisp_text_brings_lettering_back` measures it).
-    pub const TEXT: Crispness = Crispness { amount: 1.0, soft: 12.0, strong: 48.0, overshoot: 0.25 };
+impl Sharpness {
+    /// Downscaling's setting, chosen on lettering made three and four times smaller (the tests'
+    /// `downscaling_brings_lettering_back` measures it).
+    pub const TEXT: Sharpness = Sharpness { amount: 1.0, soft: 12.0, strong: 48.0, overshoot: 0.25 };
 }
 
 /// Sharpens a `w` x `h` picture (`src`: red, green and blue per pixel, 0..255, unrounded) and
@@ -234,7 +234,7 @@ impl Crispness {
 /// contrast, and held to a little past the neighbourhood's own range. The same weight is used
 /// for the three channels, so colours do not fringe. Pixels at the picture's edges count as
 /// their own neighbours beyond it, so the black bars never darken the picture's border.
-pub fn sharpen(src: &[f32], w: usize, h: usize, c: &Crispness, mut put: impl FnMut(usize, usize, u32, u32, u32)) {
+pub fn sharpen(src: &[f32], w: usize, h: usize, c: &Sharpness, mut put: impl FnMut(usize, usize, u32, u32, u32)) {
     assert!(src.len() >= w * h * 3);
     let gate = 1.0 / (c.strong - c.soft).max(1e-3);
     for y in 0..h {
@@ -380,7 +380,7 @@ mod tests {
         // Nothing at all: black.
         s.scale(&[], 0, 0, 0, Filter::Area, true, &mut out);
         assert!(out.iter().all(|&p| p == 0));
-        s.scale(&[], 0, 0, 0, Filter::Crisp, true, &mut out);
+        s.scale(&[], 0, 0, 0, Filter::Downscaling, true, &mut out);
         assert!(out.iter().all(|&p| p == 0));
     }
 
@@ -389,13 +389,13 @@ mod tests {
         let read = |json: &str| serde_json::from_str::<Filter>(json).unwrap();
         assert_eq!(read("\"area\""), Filter::Area);
         assert_eq!(read("\"nearest\""), Filter::Nearest);
-        assert_eq!(read("\"crisp\""), Filter::Crisp);
+        assert_eq!(read("\"downscaling\""), Filter::Downscaling);
         assert_eq!(read("\"lanczos\""), Filter::Area, "a newer version's filter");
         assert_eq!(read("7"), Filter::Area);
-        assert_eq!(serde_json::to_string(&Filter::Crisp).unwrap(), "\"crisp\"");
+        assert_eq!(serde_json::to_string(&Filter::Downscaling).unwrap(), "\"downscaling\"");
     }
 
-    // ---- Crisp text ---------------------------------------------------------------------------
+    // ---- Downscaling ---------------------------------------------------------------------------
 
     /// A 5x7 font, enough letters for a few words: each row's five bits, the leftmost highest.
     fn glyph(c: char) -> [u8; 7] {
@@ -499,36 +499,36 @@ mod tests {
         boxes.map(|b| contrast(&out, on_psp(b, w, h)))
     }
 
-    /// The point of Crisp text: lettering of 1920x1080 (dots of 3 pixels) and 1280x720 (2
+    /// The point of Downscaling: lettering of 1920x1080 (dots of 3 pixels) and 1280x720 (2
     /// pixels) comes out with clearly more contrast than with the area filter alone, in both
     /// light-on-dark and dark-on-light boxes.
     #[test]
-    fn crisp_text_brings_lettering_back() {
+    fn downscaling_brings_lettering_back() {
         for (w, h, unit) in [(1920, 1080, 3), (1280, 720, 2)] {
             let area = measure(w, h, unit, Filter::Area);
-            let crisp = measure(w, h, unit, Filter::Crisp);
+            let sharp = measure(w, h, unit, Filter::Downscaling);
             for (i, which) in ["light on dark", "dark on light"].iter().enumerate() {
                 println!(
                     "measure {w}x{h} {which}: spread {:.1} -> {:.1} ({:+.0} %), steps {:.1} -> {:.1} ({:+.0} %)",
                     area[i].0,
-                    crisp[i].0,
-                    (crisp[i].0 / area[i].0 - 1.0) * 100.0,
+                    sharp[i].0,
+                    (sharp[i].0 / area[i].0 - 1.0) * 100.0,
                     area[i].1,
-                    crisp[i].1,
-                    (crisp[i].1 / area[i].1 - 1.0) * 100.0
+                    sharp[i].1,
+                    (sharp[i].1 / area[i].1 - 1.0) * 100.0
                 );
-                assert!(crisp[i].0 > area[i].0 * 1.15, "{w}x{h} {which}: spread {:?} vs {:?}", crisp[i], area[i]);
-                assert!(crisp[i].1 > area[i].1 * 1.25, "{w}x{h} {which}: steps {:?} vs {:?}", crisp[i], area[i]);
+                assert!(sharp[i].0 > area[i].0 * 1.15, "{w}x{h} {which}: spread {:?} vs {:?}", sharp[i], area[i]);
+                assert!(sharp[i].1 > area[i].1 * 1.25, "{w}x{h} {which}: steps {:?} vs {:?}", sharp[i], area[i]);
             }
         }
     }
 
-    /// How `Crispness::TEXT` was chosen: lettering's contrast for a few settings, and halos
+    /// How `Sharpness::TEXT` was chosen: lettering's contrast for a few settings, and halos
     /// (how much the flat paper next to dark lettering is lightened, at most). Run with
-    /// `cargo test --lib crisp_settings -- --ignored --nocapture`.
+    /// `cargo test --lib downscaling_settings -- --ignored --nocapture`.
     #[test]
     #[ignore]
-    fn crisp_settings() {
+    fn downscaling_settings() {
         let (w, h, unit) = (1920, 1080, 3);
         let (px, boxes) = dialogue(w, h, unit);
         let mut s = Scaler::default();
@@ -538,10 +538,10 @@ mod tests {
         // The area filter's result, unrounded, to sharpen with each setting.
         let (x0, y0, pw, ph) = placement(w, h);
         assert_eq!((x0, y0), (0, 0));
-        s.scale(&px, w, h, w, Filter::Crisp, true, &mut area);
+        s.scale(&px, w, h, w, Filter::Downscaling, true, &mut area);
         let work = s.work.clone();
         for (amount, overshoot, soft) in [(0.5, 0.0, 12.0), (1.0, 0.0, 12.0), (1.0, 0.25, 12.0), (1.0, 0.5, 12.0), (1.5, 0.25, 12.0), (2.0, 0.5, 12.0), (1.0, 0.25, 0.0)] {
-            let c = Crispness { amount, soft, strong: soft + 36.0, overshoot };
+            let c = Sharpness { amount, soft, strong: soft + 36.0, overshoot };
             let mut out = vec![0u16; PIC_W * PIC_H];
             sharpen(&work, pw, ph, &c, |x, y, r, g, b| out[y * PIC_W + x] = psp_colour(r, g, b));
             let got = boxes.map(|b| contrast(&out, on_psp(b, w, h)));
@@ -560,22 +560,22 @@ mod tests {
     }
 
     #[test]
-    fn crisp_keeps_flat_colours_and_bars_exact() {
+    fn downscaling_keeps_flat_colours_and_bars_exact() {
         let mut s = Scaler::default();
-        let (mut area, mut crisp) = (vec![1u16; PIC_W * PIC_H], vec![1u16; PIC_W * PIC_H]);
+        let (mut area, mut sharp) = (vec![1u16; PIC_W * PIC_H], vec![1u16; PIC_W * PIC_H]);
         let src = vec![0x00F4_72B6u32; 816 * 624];
         s.scale(&src, 816, 624, 816, Filter::Area, true, &mut area);
-        s.scale(&src, 816, 624, 816, Filter::Crisp, true, &mut crisp);
-        assert_eq!(area, crisp);
+        s.scale(&src, 816, 624, 816, Filter::Downscaling, true, &mut sharp);
+        assert_eq!(area, sharp);
         // The flat parts of the dialogue boxes, too: far from the lettering nothing changes.
         let (px, _) = dialogue(1920, 1080, 3);
         s.scale(&px, 1920, 1080, 1920, Filter::Area, true, &mut area);
-        s.scale(&px, 1920, 1080, 1920, Filter::Crisp, true, &mut crisp);
+        s.scale(&px, 1920, 1080, 1920, Filter::Downscaling, true, &mut sharp);
         // Inside the dark box (PSP x 24..240, y 136..245), right of and below the lettering
         // (which ends near x 90 and y 160), away from the box's edges.
         for y in 170..235 {
             for x in 120..220 {
-                assert_eq!(area[y * PIC_W + x], crisp[y * PIC_W + x], "at {x},{y}");
+                assert_eq!(area[y * PIC_W + x], sharp[y * PIC_W + x], "at {x},{y}");
             }
         }
     }
@@ -583,7 +583,7 @@ mod tests {
     /// A soft gradient with faint noise (a 3D scene's sky, a texture) is left as the area
     /// filter makes it: only strong edges are sharpened.
     #[test]
-    fn crisp_leaves_soft_pictures_alone() {
+    fn downscaling_leaves_soft_pictures_alone() {
         let mut seed = 1u32;
         let px: Vec<u32> = (0..1920 * 1080)
             .map(|i| {
@@ -596,10 +596,10 @@ mod tests {
             })
             .collect();
         let mut s = Scaler::default();
-        let (mut area, mut crisp) = (vec![0u16; PIC_W * PIC_H], vec![0u16; PIC_W * PIC_H]);
+        let (mut area, mut sharp) = (vec![0u16; PIC_W * PIC_H], vec![0u16; PIC_W * PIC_H]);
         s.scale(&px, 1920, 1080, 1920, Filter::Area, true, &mut area);
-        s.scale(&px, 1920, 1080, 1920, Filter::Crisp, true, &mut crisp);
-        let differ = area.iter().zip(&crisp).filter(|(a, c)| a != c).count();
+        s.scale(&px, 1920, 1080, 1920, Filter::Downscaling, true, &mut sharp);
+        let differ = area.iter().zip(&sharp).filter(|(a, c)| a != c).count();
         assert_eq!(differ, 0, "{differ} pixels changed");
     }
 
@@ -621,7 +621,7 @@ mod tests {
                 }
             })
             .collect();
-        let c = Crispness::TEXT;
+        let c = Sharpness::TEXT;
         let mut seen = 0;
         sharpen(&src, w, h, &c, |x, y, r, g, b| {
             seen += 1;
@@ -640,11 +640,11 @@ mod tests {
         sharpen(&[10.0, 20.0, 30.0], 1, 1, &c, |_, _, r, g, b| assert_eq!((r, g, b), (10, 20, 30)));
     }
 
-    /// Crisp text costs about a millisecond more than the area filter alone, on a 1920x1080
+    /// Downscaling costs about a millisecond more than the area filter alone, on a 1920x1080
     /// picture. Measured in the test build (optimised, see Cargo.toml); the limit leaves room
     /// for a busy test machine.
     #[test]
-    fn crisp_is_quick() {
+    fn downscaling_is_quick() {
         let (px, _) = dialogue(1920, 1080, 3);
         let mut s = Scaler::default();
         let mut out = vec![0u16; PIC_W * PIC_H];
@@ -657,8 +657,8 @@ mod tests {
             t.elapsed().as_secs_f64() * 100.0 // ms per picture
         };
         let area = time(&mut s, &mut out, Filter::Area);
-        let crisp = time(&mut s, &mut out, Filter::Crisp);
-        println!("measure scale 1920x1080: area {area:.2} ms, crisp {crisp:.2} ms (sharpening {:.2} ms)", crisp - area);
-        assert!(crisp - area < 4.0, "area {area:.2} ms, crisp {crisp:.2} ms");
+        let sharp = time(&mut s, &mut out, Filter::Downscaling);
+        println!("measure scale 1920x1080: area {area:.2} ms, sharp {sharp:.2} ms (sharpening {:.2} ms)", sharp - area);
+        assert!(sharp - area < 4.0, "area {area:.2} ms, sharp {sharp:.2} ms");
     }
 }
