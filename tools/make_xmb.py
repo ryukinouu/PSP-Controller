@@ -83,7 +83,8 @@ class Art:
         mask = Image.new("L", (w * scale, h * scale), 0)
         draw = ImageDraw.Draw(mask)
         half = weight * scale / 2
-        for path in make_icon.GLYPHS[self.glyph]:
+        # its drawing for this size, if it has one
+        for path in make_icon.GLYPHS.get(self.glyph + "-large", make_icon.GLYPHS[self.glyph]):
             for line in make_icon.flatten(path):
                 points = [((left + x * side / 24) * scale, (top + y * side / 24) * scale) for x, y in line]
                 draw.line(points, fill=255, width=round(weight * scale), joint="curve")
