@@ -1,0 +1,11 @@
+# Text in the repository with LF line endings, whatever the computer's setting (the PSP
+# build scripts run in Linux containers).
+* text=auto eol=lf
+
+*.png binary
+*.PNG binary
+*.ico binary
+*.ttf binary
+*.PBP binary
+*.prx binary
+*.zip binary
