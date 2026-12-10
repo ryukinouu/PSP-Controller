@@ -1,7 +1,7 @@
 # Third-party notices
 
-PSP-Controller is private, all rights reserved. It contains, or is built with, the work of
-others under their own licences, listed here. No code from PSP-Connect, RemoteJoyLite, PSPLink or
+PSP-Controller is licensed under GPL-3.0-or-later (see [LICENSE](LICENSE)). It also contains, or is
+built with, the work of others under their own licences, listed here. No code from PSP-Connect, RemoteJoyLite, PSPLink or
 ARK-4 is in it; the PSP system functions it calls are declared in its own code.
 
 ## In the PSP app

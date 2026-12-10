@@ -6,7 +6,7 @@ name: Release
 # ryukinouu/raven-suite-releases, which Raven Suite installs from.
 #
 # Only on a tag, or when started by hand (Actions, Release, Run workflow; that builds and tests
-# without publishing): this repository is private, and its minutes count.
+# without publishing).
 
 on:
   push:
@@ -131,7 +131,7 @@ jobs:
           path: dist
           merge-multiple: true
       # The notes are release-notes/vX.Y.Z.md if there is one, else the tag's message, with the
-      # files' checksums. Lines that link into this private repository are left out.
+      # files' checksums. Lines that link into this repository are left out.
       - name: Notes
         run: |
           tag="$GITHUB_REF_NAME"
