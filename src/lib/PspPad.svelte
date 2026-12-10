@@ -53,8 +53,8 @@
   const NUB = 16.5
   // The row of small keys under the screen.
   const ROW_Y = BY + 281
-  const HOME_X = BX + 118
-  const VOL_X = BX + 206
+  const HOME_X = BX + 186           // under the screen, as far in from its left as START is from its right
+  const VOL_X = BX + 246
   const SELECT_X = BX + 464
   const START_X = BX + 514
   // The labels: the columns' inner edges, their rows (the same on both sides), and the rows
