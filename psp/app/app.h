@@ -17,8 +17,8 @@
 #include "filter.h"
 #include "ring.h"
 
-#define APP_VERSION         0x000201        /* 0.2.1                                           */
-#define APP_VERSION_TEXT    "0.2.1"
+#define APP_VERSION         0x000202        /* 0.2.2                                           */
+#define APP_VERSION_TEXT    "0.2.2"
 
 #define PIC_STRIDE          512
 #define PIC_W               480
