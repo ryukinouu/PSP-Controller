@@ -1,0 +1,158 @@
+name: Release
+
+# Builds PSP-Controller: the PSP app and its USB module in Docker, as PSP-Controller-PSP.zip,
+# and the Windows program (with its tests).
+# For a tag vX.Y.Z it publishes them as control-vX.Y.Z in the public
+# ryukinouu/raven-suite-releases, which Raven Suite installs from.
+#
+# Only on a tag, or when started by hand (Actions, Release, Run workflow; that builds and tests
+# without publishing): this repository is private, and its minutes count.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      # A tag vX.Y.Z builds version X.Y.Z, which package.json, Cargo.toml and tauri.conf.json
+      # have to say too.
+      - name: Version
+        id: version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          cargo="$(sed -n 's/^version = "\(.*\)"$/\1/p' src-tauri/Cargo.toml | head -n 1)"
+          tauri="$(node -p "require('./src-tauri/tauri.conf.json').version")"
+          if [ "$cargo" != "$version" ] || [ "$tauri" != "$version" ]; then
+            echo "::error::package.json says $version, Cargo.toml $cargo, tauri.conf.json $tauri."
+            exit 1
+          fi
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            tagged="${GITHUB_REF_NAME#v}"
+            if ! echo "$tagged" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+              echo "::error::Release tags look like v0.1.0, not $GITHUB_REF_NAME."
+              exit 1
+            fi
+            if [ "$tagged" != "$version" ]; then
+              echo "::error::The tag is $GITHUB_REF_NAME, but the app's version is $version."
+              exit 1
+            fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  psp:
+    name: PSP app
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (PSPSDK in Docker)
+        run: |
+          mkdir -p out/psp
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/out/psp:/out" pspdev/pspdev sh /src/tools/build-psp.sh
+          ls -l out/psp/PSPController
+      # PSP/GAME/PSPController/EBOOT.PBP and pctlusb.prx, to unzip onto the memory stick
+      - name: Zip for the memory stick
+        run: |
+          mkdir -p stage/PSP/GAME
+          cp -r out/psp/PSPController stage/PSP/GAME/
+          (cd stage && zip -r ../out/PSP-Controller-PSP.zip PSP)
+          unzip -l out/PSP-Controller-PSP.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: psp
+          if-no-files-found: error
+          path: out/PSP-Controller-PSP.zip
+
+  windows:
+    name: Windows program
+    needs: [version, psp]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Rust
+        shell: bash
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Interface checks and tests
+        shell: bash
+        run: npm run check && npm test
+      - name: Core tests
+        working-directory: src-tauri
+        run: cargo test
+      - name: Program
+        run: npm run exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          if-no-files-found: error
+          path: out/PSP-Controller.exe
+
+  # A tag vX.Y.Z publishes the files as control-vX.Y.Z in the public raven-suite-releases, where
+  # Raven Suite installs PSP-Controller from.
+  publish:
+    name: Publish
+    needs: [version, windows]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      # The notes are release-notes/vX.Y.Z.md if there is one, else the tag's message, with the
+      # files' checksums. Lines that link into this private repository are left out.
+      - name: Notes
+        run: |
+          tag="$GITHUB_REF_NAME"
+          cp THIRD-PARTY-NOTICES.md "dist/PSP-Controller-THIRD-PARTY-NOTICES.md"
+          git fetch --force origin "refs/tags/$tag:refs/tags/$tag"
+          if [ -f "release-notes/$tag.md" ]; then
+            cp "release-notes/$tag.md" notes.md
+          elif [ "$(git cat-file -t "$tag")" = tag ]; then
+            git tag -l --format='%(contents)' "$tag" | sed '/-----BEGIN/,$d' > notes.md
+          fi
+          [ -s notes.md ] || echo "PSP-Controller ${tag#v}" > notes.md
+          {
+            echo
+            echo '## SHA-256'
+            echo
+            echo '```'
+            (cd dist && sha256sum PSP-Controller.exe PSP-Controller-PSP.zip)
+            echo '```'
+          } >> notes.md
+          grep -v 'github\.com/ryukinouu/PSP-Controller' notes.md > public-notes.md
+      - name: Release in raven-suite-releases
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_REPO: ryukinouu/raven-suite-releases
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The RELEASES_TOKEN secret is not set, so this release cannot be published to $GH_REPO."
+            exit 1
+          fi
+          tag="control-$GITHUB_REF_NAME"
+          files=(dist/PSP-Controller.exe dist/PSP-Controller-PSP.zip "dist/PSP-Controller-THIRD-PARTY-NOTICES.md")
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" "${files[@]}" --clobber
+          else
+            gh release create "$tag" "${files[@]}" --title "PSP-Controller $VERSION" --notes-file public-notes.md --latest=false
+          fi
