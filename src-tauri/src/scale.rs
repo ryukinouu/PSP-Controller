@@ -641,8 +641,9 @@ mod tests {
     }
 
     /// Downscaling costs about a millisecond more than the area filter alone, on a 1920x1080
-    /// picture. Measured in the test build (optimised, see Cargo.toml); the limit leaves room
-    /// for a busy test machine.
+    /// picture. Measured in the test build (optimised, see Cargo.toml). The limit is relative to
+    /// the area filter on the same machine: GitHub's build machines are about three times slower
+    /// than a desktop PC (there: area 10.4 ms, sharpening 4.4 ms).
     #[test]
     fn downscaling_is_quick() {
         let (px, _) = dialogue(1920, 1080, 3);
@@ -659,6 +660,6 @@ mod tests {
         let area = time(&mut s, &mut out, Filter::Area);
         let sharp = time(&mut s, &mut out, Filter::Downscaling);
         println!("measure scale 1920x1080: area {area:.2} ms, sharp {sharp:.2} ms (sharpening {:.2} ms)", sharp - area);
-        assert!(sharp - area < 4.0, "area {area:.2} ms, sharp {sharp:.2} ms");
+        assert!(sharp - area < area * 0.8 + 1.0, "area {area:.2} ms, sharp {sharp:.2} ms");
     }
 }
