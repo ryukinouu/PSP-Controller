@@ -153,9 +153,8 @@ export function padNote(s: Status): { text: string; tone: 'info' | 'warn' } {
     case 'missing':
       return {
         text:
-          'This profile plays a virtual Xbox controller, for games that read only a gamepad. It needs the ViGEmBus driver, which is not on this PC: ' +
-          'get ViGEmBus 1.22.0 from its page and install it (it is no longer worked on, but works on Windows 10 and 11), and PSP-Controller finds it by itself. ' +
-          'PSP-Controller installs no driver for it.',
+          'This profile plays a virtual Xbox controller, for games that read only a gamepad. It needs the ViGEmBus driver, which is not on this PC. ' +
+          'Install ViGEmBus downloads ViGEmBus 1.22.0 from its maker and installs it once you say yes to Windows (it is no longer worked on, but works on Windows 10 and 11).',
         tone: 'warn',
       }
     case 'unsupported':

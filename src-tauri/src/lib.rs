@@ -20,6 +20,7 @@ pub mod settings;
 pub mod sound;
 pub mod testpic;
 pub mod usb;
+pub mod vigem_setup;
 
 use std::sync::{Arc, Mutex};
 
@@ -161,6 +162,7 @@ pub fn run() {
             commands::open_vigem_page,
             commands::set_playing,
             commands::setup_driver,
+            commands::install_vigem,
             commands::demo_button,
             commands::demo_stick,
         ])

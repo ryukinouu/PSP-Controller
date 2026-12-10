@@ -27,8 +27,10 @@ export const listWindows = () => invoke<WindowInfo[]>('list_windows')
 export const choose = (choice: Choice | null) => invoke<Setup>('choose', { choice })
 /** Forgets which profile a game was played with. */
 export const forgetGame = (key: string) => invoke<Setup>('forget_game', { key })
-/** Opens ViGEmBus's download page in the browser. */
+/** Opens ViGEmBus's download page in the browser (if the setup from the window fails). */
 export const openVigemPage = () => invoke<void>('open_vigem_page')
+/** Downloads ViGEmBus 1.22.0 and installs it (Windows asks first); the sentence to show. */
+export const installVigem = () => invoke<string>('install_vigem')
 export const setPlaying = (on: boolean) => invoke<void>('set_playing', { on })
 /** Sets WinUSB up for the PSP (Windows asks for administrator rights); the sentence to show. */
 export const setupDriver = () => invoke<string>('setup_driver')

@@ -71,7 +71,8 @@ test('the stick and the virtual controller are described', () => {
   const missing = padNote(status('missing'))
   assert.equal(missing.tone, 'warn')
   assert.match(missing.text, /ViGEmBus 1\.22\.0/)
-  assert.match(missing.text, /installs no driver/)
+  assert.match(missing.text, /Install ViGEmBus downloads/) // the button beside the text
+  assert.match(missing.text, /say yes to Windows/)
   assert.deepEqual(padNote(status('error', 'It broke.')), { text: 'It broke.', tone: 'warn' })
   assert.equal(padNote(status('on')).tone, 'info')
 })

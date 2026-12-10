@@ -113,14 +113,16 @@ held it is the right stick. L and R are the bumpers, SELECT + L and SELECT + R p
 all the way, SELECT + Square and SELECT + Triangle click the sticks. Any button can also push the
 right stick one way, for games that need it often.
 
-The controller is made by **ViGEmBus**, a driver PSP-Controller does not install. Windows has
+The controller is made by **ViGEmBus**, a driver that is not part of PSP-Controller. Windows has
 nothing built in that a desktop app can use for this (its own gamepad injection is only for
 packaged Store apps with a restricted permission). ViGEmBus's author stopped working on it in
 2023, but its last version, 1.22.0, works on Windows 10 and 11, and many PCs have it already from
 DS4Windows and similar tools. When a profile wants the controller and ViGEmBus is missing, the
-window says so and opens ViGEmBus's page on request
-(<https://github.com/nefarius/ViGEmBus/releases/latest>): install it from there, and
-PSP-Controller finds it within a few seconds. The PSP says so too.
+window says so, with a button: **Install ViGEmBus** downloads ViGEmBus 1.22.0's setup from its
+maker (<https://github.com/nefarius/ViGEmBus/releases/tag/v1.22.0>) into
+`%LOCALAPPDATA%\PSP-Controller\setup`, checks that it is exactly that file (its SHA-256), and runs
+it without its wizard once you say yes to Windows. PSP-Controller finds the driver a few
+seconds later; the PSP says so too. Should the setup fail, the window also offers ViGEmBus's page.
 
 ![The Gamepad profile: the buttons as the controller's, and the window saying ViGEmBus is missing](docs/screenshots/gamepad.png)
 
@@ -299,6 +301,8 @@ picture at 59 pictures a second with 25 ms from a button to the screen, a keyboa
 from the PSP with its picture and sound, the colours, and changing profiles while playing. The
 gamepad and mouse profiles, and games remembered with their profiles, are not tried on the PSP
 yet; the virtual controller is not tried with ViGEmBus installed (only through a stand-in).
+Install ViGEmBus is tried as far as the download and its checksum (`cargo test -- --ignored`); its
+run of the setup is not tried yet.
 
 ## Linux and macOS
 

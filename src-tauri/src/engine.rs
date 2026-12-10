@@ -174,6 +174,8 @@ pub struct Status {
     pub preview_seq: u64,
     pub key_log: Vec<String>,
     pub driver_busy: bool,
+    /// The ViGEmBus setup the window started: "", "downloading" or "installing".
+    pub vigem_setup: &'static str,
 }
 
 struct Session {
@@ -244,6 +246,7 @@ struct St {
     tiles: TileCounts,
     our_window: Option<u64>,
     driver_busy: bool,
+    vigem_setup: &'static str,
     windows_at: Option<u64>,
     /// Counts changes made from the window (settings, playing), so the watcher knows when
     /// what it looked up with the lock let go is out of date.
@@ -335,6 +338,7 @@ impl Engine {
             tiles: TileCounts::default(),
             our_window: None,
             driver_busy: false,
+            vigem_setup: "",
             windows_at: None,
             changes: 0,
         };
@@ -458,6 +462,7 @@ impl Engine {
             preview_seq: st.preview_seq,
             key_log: st.key_log.iter().cloned().collect(),
             driver_busy: st.driver_busy,
+            vigem_setup: st.vigem_setup,
         }
     }
 
@@ -535,6 +540,16 @@ impl Engine {
 
     pub fn set_driver_busy(&self, busy: bool) {
         self.0.lock().driver_busy = busy;
+    }
+
+    /// Where the ViGEmBus setup is ("" when none runs). When it ends, the driver is looked for
+    /// again at once.
+    pub fn set_vigem_setup(&self, phase: &'static str) {
+        let mut st = self.0.lock();
+        st.vigem_setup = phase;
+        if phase.is_empty() {
+            st.pad_checked_at = None;
+        }
     }
 
     /// The window's drawing of the PSP, pressed with the mouse (demo only).

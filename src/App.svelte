@@ -15,6 +15,7 @@
     forgetGame,
     newProfile,
     openVigemPage,
+    installVigem,
     removeProfile,
     selectProfile,
     setPlaying,
@@ -134,7 +135,15 @@
         <Icon name="gamepad" size={16} />
         <span>{pad.text}</span>
         {#if s?.pad === 'missing'}
-          <button class="btn btn-primary btn-s" onclick={openVigemPage}>Open ViGEmBus's page</button>
+          <div class="pad-actions">
+            {#if app.vigemFailed && !s.vigemSetup}
+              <button class="btn btn-ghost btn-s" onclick={openVigemPage}>Its page</button>
+            {/if}
+            <button class="btn btn-primary btn-s" disabled={!!s.vigemSetup} onclick={installVigem}>
+              {#if s.vigemSetup}<Icon name="refresh" size={13} spin />{/if}
+              {s.vigemSetup === 'downloading' ? 'Downloading…' : s.vigemSetup === 'installing' ? 'Installing…' : 'Install ViGEmBus'}
+            </button>
+          </div>
         {/if}
       </div>
     {/if}
@@ -347,6 +356,11 @@
   }
   .banner.pad {
     margin-top: 4px;
+  }
+  .pad-actions {
+    display: flex;
+    flex: none;
+    gap: 8px;
   }
   .notes {
     display: flex;

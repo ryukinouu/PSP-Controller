@@ -11,6 +11,8 @@ export const app = $state({
   /** A sentence to show for a moment (the driver setup's result, an error). */
   notice: '' as string,
   noticeTone: 'ok' as 'ok' | 'danger',
+  /** The ViGEmBus setup from the window failed (not refused): its page is offered too. */
+  vigemFailed: false,
 })
 
 export function currentProfile(): Profile | undefined {
@@ -62,6 +64,14 @@ export const setKeysOnlyToGame = async (on: boolean) => keep(await attempt(() =>
 export const choose = async (choice: Choice | null) => keep(await attempt(() => api.choose(choice)))
 export const forgetGame = async (key: string) => keep(await attempt(() => api.forgetGame(key)))
 export const openVigemPage = () => attempt(api.openVigemPage)
+
+export async function installVigem() {
+  const said = await attempt(api.installVigem)
+  if (!said) return
+  const good = said.startsWith('ViGEmBus is installed')
+  app.vigemFailed = !good && said.startsWith('ViGEmBus could not be installed')
+  notify(said, good ? 'ok' : 'danger')
+}
 export const setPlaying = (on: boolean) => attempt(() => api.setPlaying(on))
 
 export async function setupDriver() {

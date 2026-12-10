@@ -176,6 +176,8 @@ export interface Status {
   previewSeq: number
   keyLog: string[]
   driverBusy: boolean
+  /** The ViGEmBus setup started from the window: where it is. */
+  vigemSetup: '' | 'downloading' | 'installing'
 }
 
 /** The PSP's buttons (proto.rs, btn). */

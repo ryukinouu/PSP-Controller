@@ -32,6 +32,9 @@ const windows: WindowInfo[] = [
 let buttons = playingScene ? BTN.cross | BTN.right : 0
 let stick: [number, number] = playingScene ? [214, 128] : [128, 128]
 let playing = playingScene || scene === 'menu'
+/** The ViGEmBus setup, acted out (Install ViGEmBus in the nopad scene). */
+let vigemSetup: Status['vigemSetup'] = ''
+let vigemInstalled = false
 let t = 0
 
 function profile(): Profile {
@@ -67,7 +70,7 @@ function heldKeys(): string[] {
 function status(): Status {
   t += 1
   const connected = ['playing', 'stopped', 'menu', 'nopad'].includes(scene)
-  const pad = usesPad(profile()) ? (scene === 'nopad' ? 'missing' : playing ? 'on' : 'ready') : 'unused'
+  const pad = usesPad(profile()) ? (scene === 'nopad' && !vigemInstalled ? 'missing' : playing ? 'on' : 'ready') : 'unused'
   const base: Status = {
     connection: connected ? 'connected' : scene === 'driver' ? 'noDriver' : scene === 'refused' ? 'refused' : 'searching',
     message: scene === 'refused' ? 'PSP-Projector is running. PSP-Controller cannot use the PSP at the same time: close PSP-Projector to go on.' : '',
@@ -129,6 +132,7 @@ function status(): Status {
     previewSeq: playing ? 1 : 0,
     keyLog: [],
     driverBusy: false,
+    vigemSetup,
   }
   return base
 }
@@ -191,6 +195,15 @@ export async function invoke<T>(command: string, args: Record<string, unknown> =
       return answer(setup)
     case 'open_vigem_page':
       return answer(null)
+    case 'install_vigem':
+      // The setup acted out: a download, Windows' question, and the driver found.
+      vigemSetup = 'downloading'
+      await new Promise((done) => setTimeout(done, 1500))
+      vigemSetup = 'installing'
+      await new Promise((done) => setTimeout(done, 2000))
+      vigemSetup = ''
+      vigemInstalled = true
+      return answer('ViGEmBus is installed. PSP-Controller plugs in the virtual controller while you play.')
     case 'set_playing':
       playing = Boolean(args.on)
       return answer(null)

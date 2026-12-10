@@ -205,6 +205,44 @@ pub async fn setup_driver(engine: State<'_, Engine>, window: tauri::Window) -> R
     }
 }
 
+/// Downloads ViGEmBus 1.22.0's setup, checks it, and runs it as administrator (Windows asks
+/// first): src/vigem_setup.rs. The message for the window; one that starts "ViGEmBus is
+/// installed" is good news.
+#[tauri::command(async)]
+pub async fn install_vigem(engine: State<'_, Engine>, window: tauri::Window) -> Result<String, String> {
+    #[cfg(windows)]
+    {
+        use crate::vigem_setup;
+        let owner = window.hwnd().ok().map(|h| h.0 as isize);
+        // %LOCALAPPDATA%\PSP-Controller\setup, beside the log
+        let dir = std::env::var_os("LOCALAPPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir).join("PSP-Controller").join("setup");
+        engine.set_vigem_setup("downloading");
+        crate::log!("ViGEmBus: downloading its setup");
+        let fetched = tauri::async_runtime::spawn_blocking(move || vigem_setup::fetch(&dir, vigem_setup::download))
+            .await
+            .unwrap_or_else(|_| Err("the download stopped.".into()));
+        let outcome = match fetched {
+            Ok(setup) => {
+                engine.set_vigem_setup("installing");
+                crate::log!("ViGEmBus: running its setup ({})", vigem_setup::SWITCHES);
+                let code = tauri::async_runtime::spawn_blocking(move || vigem_setup::run(&setup, owner)).await.unwrap_or(1603);
+                crate::log!("ViGEmBus: its setup ended with code {code}");
+                vigem_setup::outcome(code)
+            }
+            Err(why) => vigem_setup::Outcome::Failed(why),
+        };
+        engine.set_vigem_setup("");
+        let message = outcome.message();
+        crate::log!("ViGEmBus: {message}");
+        Ok(message)
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (engine, window);
+        Err("ViGEmBus is for Windows.".into())
+    }
+}
+
 /// The window's drawing of the PSP, pressed with the mouse (demo only).
 #[tauri::command(async)]
 pub fn demo_button(engine: State<'_, Engine>, button: String, down: bool) {
