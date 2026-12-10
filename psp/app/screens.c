@@ -109,7 +109,7 @@ static void header(Canvas *c, const App *a)
     uint16_t dot = COL_TEXT3;
 
     draw_image(c, 18, 16, TILE_SIZE, TILE_SIZE, tile_px, tile_alpha);
-    draw_text(c, &font_title, 62, 13, "PSP-Controller", COL_TEXT);
+    draw_text(c, &font_title, 62, 13, "Controller", COL_TEXT);
     draw_text(c, &font_small, 63, 36, "Raven Suite \xC2\xB7 " APP_VERSION_TEXT, COL_TEXT3);
 
     if (a->pc_connected) {
@@ -281,7 +281,7 @@ void screen_status(Canvas *c, const App *a, uint32_t now)
 void screen_menu(Canvas *c, const App *a)
 {
     static const char *const items[MENU_COUNT] = {
-        "Back to the game", "Turn the screen off", "Show the frame rate", "Quit PSP-Controller"
+        "Back to the game", "Turn the screen off", "Show the frame rate", "Quit Controller"
     };
     char line[96];
     int i, x = 90, y = 10, w = 300;
@@ -290,7 +290,7 @@ void screen_menu(Canvas *c, const App *a)
     draw_round(c, x, y, w, 252, 16, COL_INK4);
     draw_round(c, x + 1, y + 1, w - 2, 250, 15, COL_INK2);
     draw_image(c, x + 16, y + 14, TILE_SIZE, TILE_SIZE, tile_px, tile_alpha);
-    draw_text(c, &font_bold, x + 58, y + 14, "PSP-Controller", COL_TEXT);
+    draw_text(c, &font_bold, x + 58, y + 14, "Controller", COL_TEXT);
     if (a->pc_connected)
         snprintf(line, sizeof(line), "%s \xC2\xB7 USB %s", a->state.profile[0] ? a->state.profile : "Connected",
                  a->usb.speed == PCTL_SPEED_HIGH ? "2.0" : "1.1");

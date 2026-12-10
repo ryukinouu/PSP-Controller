@@ -13,16 +13,16 @@ any colour.
 """
 from __future__ import annotations
 
-import math
 import sys
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import make_icon  # noqa: E402
+import make_xmb  # noqa: E402
 
 FONTS = ROOT / "psp" / "assets" / "fonts"
 OUT_H = ROOT / "psp" / "app" / "assets_gen.h"
@@ -122,45 +122,11 @@ def tile_image(n: int) -> Image.Image:
     return Image.frombytes("RGBA", (n, n), tile_rgba(n))
 
 
-def icon0() -> Image.Image:
-    """The picture in the PSP's game menu: 144x80."""
-    img = Image.new("RGBA", (144, 80), INK + (255,))
-    glow = Image.new("RGBA", (144, 80), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(glow)
-    acc = tuple(int(c * 255) for c in ACCENT)
-    for r in range(60, 0, -2):
-        gd.ellipse((36 - r, 40 - r, 36 + r, 40 + r), fill=acc + (int(40 * (1 - r / 60) ** 2),))
-    img = Image.alpha_composite(img, glow)
-    img.alpha_composite(tile_image(52), (10, 14))
-    d = ImageDraw.Draw(img)
-    bold = ImageFont.truetype(str(FONTS / "ReaderSans-Bold.ttf"), 15)
-    small = ImageFont.truetype(str(FONTS / "ReaderSans-Regular.ttf"), 11)
-    d.text((70, 24), "PSP-", font=bold, fill=(238, 240, 246))
-    d.text((70, 40), "Controller", font=bold, fill=(238, 240, 246))
-    d.text((70, 58), "Raven Suite", font=small, fill=(125, 132, 152))
-    return img.convert("RGB")
-
-
-def pic1() -> Image.Image:
-    """The background behind the game menu while the app is selected: 480x272."""
-    img = Image.new("RGB", (480, 272), INK)
-    px = img.load()
-    acc = tuple(c * 255 for c in ACCENT)
-    for y in range(272):
-        for x in range(480):
-            d = math.hypot((x - 380) / 300, (y - 210) / 200)
-            t = max(0.0, 1 - d) ** 2 * 0.22
-            px[x, y] = tuple(int(INK[i] + (acc[i] - INK[i]) * t) for i in range(3))
-    return img
-
-
 def main() -> int:
     OUT_H.write_text(header(), encoding="utf-8", newline="\n")
     print(OUT_H)
-    icon0().save(ROOT / "psp" / "assets" / "ICON0.PNG", optimize=True)
-    pic1().save(ROOT / "psp" / "assets" / "PIC1.PNG", optimize=True)
-    print(ROOT / "psp" / "assets" / "ICON0.PNG")
-    print(ROOT / "psp" / "assets" / "PIC1.PNG")
+    # The menu's pictures, alike in every Raven Suite app with a PSP part (tools/make_xmb.py)
+    make_xmb.write(make_icon.APP, FONTS, ROOT / "psp" / "assets")
     return 0
 
 

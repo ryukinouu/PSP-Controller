@@ -45,7 +45,7 @@ typedef struct {
 #define COL_OK      RGB(0x3ddc97)
 #define COL_WARN    RGB(0xf5b942)
 #define COL_DANGER  RGB(0xf4777a)
-#define COL_ACCENT  RGB(0x2dd4bf)
+#define COL_ACCENT  RGB(0xf472b6)
 #define COL_BLACK   RGB(0x000000)
 
 enum { BTN_CROSS, BTN_CIRCLE, BTN_SQUARE, BTN_TRIANGLE };

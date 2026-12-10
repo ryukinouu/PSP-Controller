@@ -261,7 +261,7 @@ PSP does (decoding every picture with the PSP's own decoder, compiled for the PC
 can be pressed on the drawing in the window. In the demo the keys are only written down in the
 window, never pressed.
 
-`tools/make_icon.py` draws the app's icon (its tile in the hub: `#2dd4bf`, a gamepad);
+`tools/make_icon.py` draws the app's icon (its tile in the hub: `#f472b6`, a gamepad);
 `tools/make_psp_assets.py` makes the PSP app's fonts and its pictures in the PSP's menu.
 
 ### Tests

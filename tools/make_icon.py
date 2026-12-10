@@ -23,7 +23,7 @@ APPS = {
     "connect": ("#a78bfa", "players"),
     "manage": ("#a3e635", "folder"),
     "calibrate": ("#fbbf24", "stick"),
-    "control": ("#2dd4bf", "gamepad"),
+    "control": ("#f472b6", "gamepad"),
 }
 
 # 24x24 line drawings, as in raven-suite's src/lib/Icon.svelte.
