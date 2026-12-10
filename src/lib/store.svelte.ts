@@ -13,6 +13,8 @@ export const app = $state({
   noticeTone: 'ok' as 'ok' | 'danger',
   /** The ViGEmBus setup from the window failed (not refused): its page is offered too. */
   vigemFailed: false,
+  /** PSP-Controller is being copied to the PSP's memory stick. */
+  copying: false,
 })
 
 export function currentProfile(): Profile | undefined {
@@ -77,6 +79,13 @@ export const setPlaying = (on: boolean) => attempt(() => api.setPlaying(on))
 export async function setupDriver() {
   const said = await attempt(api.setupDriver)
   if (said) notify(said, said.startsWith('WinUSB is set up') ? 'ok' : 'danger')
+}
+
+export async function copyPspApp() {
+  app.copying = true
+  const said = await attempt(api.copyPspApp)
+  app.copying = false
+  if (said) notify(said)
 }
 
 /** Changes one thing in the profile in use and saves it. */

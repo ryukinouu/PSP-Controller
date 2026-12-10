@@ -1,6 +1,6 @@
 [package]
 name = "psp-controller"
-version = "0.2.0"
+version = "0.2.1"
 description = "PSP-Controller: play a PC game with the PSP in your hands, with its picture and sound on the PSP"
 authors = ["Mahir Hassan"]
 license = "GPL-3.0-or-later"

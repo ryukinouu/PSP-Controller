@@ -2,11 +2,13 @@
 // `npm run shots`): the real built-in profiles and keys (sample-setup.json, kept current by a
 // test in src-tauri/src/commands.rs), a made-up PSP, made-up games' windows, and a picture
 // drawn here. Nothing is sent anywhere. The address picks a scene and the profile in use:
-//   ?scene=playing (the default) | stopped | searching | driver | refused | menu | nopad
+//   ?scene=playing (the default) | stopped | searching | driver | refused | menu | nopad | usb | oldapp
 //   &profile=keyboard-wasd (the default) | keyboard-arrows | gamepad | mouse | ...
 //   &pro=downscaling (the default: Raven Suite Pro on, with Downscaling) | none | expired | unconfirmed | old
 //   &filter=downscaling | area | bilinear | ... (the profile's scaling; the default: as it comes)
-// (nopad: playing, with the gamepad's driver missing. pro=old: Pro on, from before Downscaling.)
+// (nopad: playing, with the gamepad's driver missing. usb: the PSP in USB mode, with no
+// PSP-Controller on its memory stick. oldapp: connected to an older PSP-Controller on the PSP.
+// pro=old: Pro on, from before Downscaling.)
 
 import { pspColour } from './format.ts'
 import sampleJson from './sample-setup.json'
@@ -44,6 +46,8 @@ const pro: Status['pro'] = {
 /** The ViGEmBus setup, acted out (Install ViGEmBus in the nopad scene). */
 let vigemSetup: Status['vigemSetup'] = ''
 let vigemInstalled = false
+/** PSP-Controller copied to the memory stick (Copy to the PSP in the usb scene). */
+let pspAppCopied = false
 let t = 0
 
 function profile(): Profile {
@@ -78,11 +82,18 @@ function heldKeys(): string[] {
 
 function status(): Status {
   t += 1
-  const connected = ['playing', 'stopped', 'menu', 'nopad'].includes(scene)
+  const connected = ['playing', 'stopped', 'menu', 'nopad', 'oldapp'].includes(scene)
   const pad = usesPad(profile()) ? (scene === 'nopad' && !vigemInstalled ? 'missing' : playing ? 'on' : 'ready') : 'unused'
   const base: Status = {
-    connection: connected ? 'connected' : scene === 'driver' ? 'noDriver' : scene === 'refused' ? 'refused' : 'searching',
-    message: scene === 'refused' ? 'PSP-Projector is running. PSP-Controller cannot use the PSP at the same time: close PSP-Projector to go on.' : '',
+    connection: connected ? 'connected' : scene === 'driver' ? 'noDriver' : scene === 'refused' ? 'refused' : scene === 'usb' ? 'otherMode' : 'searching',
+    message:
+      scene === 'refused'
+        ? 'PSP-Projector is running. PSP-Controller cannot use the PSP at the same time: close PSP-Projector to go on.'
+        : scene !== 'usb'
+          ? ''
+          : pspAppCopied
+            ? 'PSP-Controller 0.2.0 is on the PSP now, under Game. Leave USB mode, then start it on the PSP.'
+            : "PSP-Controller is not on the PSP's memory stick (D:) yet. Copy it there, then leave USB mode and start it on the PSP.",
     demo: false,
     others: scene === 'refused' ? ['PSP-Projector'] : [],
     psp: connected
@@ -143,6 +154,11 @@ function status(): Status {
     driverBusy: false,
     vigemSetup,
     pro,
+    pspAppNote:
+      scene === 'oldapp'
+        ? 'The PSP has PSP-Controller 0.1.0, and this program brings 0.2.0. To update it, quit PSP-Controller on the PSP and turn on USB mode: the new one is copied over by itself.'
+        : '',
+    canCopyPspApp: scene === 'usb' && !pspAppCopied,
   }
   return base
 }
@@ -220,6 +236,10 @@ export async function invoke<T>(command: string, args: Record<string, unknown> =
       return answer(null)
     case 'setup_driver':
       return answer('WinUSB is set up for the PSP.')
+    case 'copy_psp_app':
+      await new Promise((done) => setTimeout(done, 800))
+      pspAppCopied = true
+      return answer('PSP-Controller 0.2.0 is on the PSP now.')
     case 'demo_button': {
       const bit = BTN[String(args.button)] ?? 0
       buttons = args.down ? buttons | bit : buttons & ~bit

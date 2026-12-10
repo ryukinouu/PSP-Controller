@@ -182,6 +182,11 @@ export interface Status {
   vigemSetup: '' | 'downloading' | 'installing'
   /** Raven Suite Pro on this PC (pro.rs). */
   pro: ProStatus
+  /** While connected: the PSP's PSP-Controller is older than this program's, and how to
+   *  update it (psp_app.rs). Empty otherwise. */
+  pspAppNote: string
+  /** The PSP is in USB mode and its memory stick has no PSP-Controller: offer to copy it. */
+  canCopyPspApp: boolean
 }
 
 /** none: never switched on here; on; expired: not renewed for 30 days; unconfirmed: an

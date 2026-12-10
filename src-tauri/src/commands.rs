@@ -219,6 +219,14 @@ pub async fn setup_driver(engine: State<'_, Engine>, window: tauri::Window) -> R
     }
 }
 
+/// Copies PSP-Controller to the memory stick of the PSP in USB mode, when it has none
+/// (psp_app.rs; an older one is replaced by itself). The sentence to show.
+#[tauri::command(async)]
+pub async fn copy_psp_app(engine: State<'_, Engine>) -> Result<String, String> {
+    let engine = engine.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || engine.copy_psp_app()).await.unwrap_or_else(|_| Err("The copy stopped.".into()))
+}
+
 /// Downloads ViGEmBus 1.22.0's setup, checks it, and runs it as administrator (Windows asks
 /// first): src/vigem_setup.rs. The message for the window; one that starts "ViGEmBus is
 /// installed" is good news.

@@ -11,6 +11,7 @@
   import StatsCard from './lib/StatsCard.svelte'
   import {
     app,
+    copyPspApp,
     currentProfile,
     forgetGame,
     newProfile,
@@ -77,6 +78,17 @@
             {#if s.driverBusy}<Icon name="refresh" size={13} spin />{/if}Set up the driver
           </button>
         {/if}
+        {#if s.canCopyPspApp}
+          <button class="btn btn-primary btn-s" disabled={app.copying} onclick={copyPspApp}>
+            {#if app.copying}<Icon name="refresh" size={13} spin />{/if}Copy to the PSP
+          </button>
+        {/if}
+      </div>
+    {/if}
+    {#if s && connected && s.pspAppNote}
+      <div class="banner info">
+        <Icon name="info" size={16} />
+        <span>{s.pspAppNote}</span>
       </div>
     {/if}
     {#if app.notice}

@@ -34,6 +34,8 @@ export const openProPage = () => invoke<void>('open_pro_page')
 /** Downloads ViGEmBus 1.22.0 and installs it (Windows asks first); the sentence to show. */
 export const installVigem = () => invoke<string>('install_vigem')
 export const setPlaying = (on: boolean) => invoke<void>('set_playing', { on })
+/** Copies PSP-Controller to the memory stick of the PSP in USB mode; the sentence to show. */
+export const copyPspApp = () => invoke<string>('copy_psp_app')
 /** Sets WinUSB up for the PSP (Windows asks for administrator rights); the sentence to show. */
 export const setupDriver = () => invoke<string>('setup_driver')
 /** The window's drawing of the PSP, pressed with the mouse (demo only). */

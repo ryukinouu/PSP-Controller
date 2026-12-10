@@ -20,7 +20,10 @@ Part of Raven Suite, where it is the app called **Control**.
 
 1. Copy the `PSPController` folder to the PSP's memory stick, into `PSP/GAME`
    (`ms0:/PSP/GAME/PSPController/EBOOT.PBP`, and `pctlusb.prx` beside it). To remove it, delete
-   the folder.
+   the folder. `PSP-Controller.exe` can do this for you: with it open, turn on USB mode on the
+   PSP and press **Copy to the PSP**. From then on it keeps the PSP's copy up to date: when the
+   PSP is in USB mode with an older PSP-Controller on it, the new one is copied over by itself
+   (and while connected, the window says when the PSP's is older).
 2. Start **PSP-Controller** on the PSP and connect it to the PC with a USB cable.
 3. Start `PSP-Controller.exe`. It finds the PSP by itself. The first time, Windows gives the PSP
    its driver by itself (WinUSB, built into Windows); if it does not, the window offers **Set up
@@ -270,7 +273,9 @@ npm run shots                      # retake the README's pictures of the window 
 
 # The PSP app and its kernel module, in Docker (Git Bash, Docker running):
 P="$(pwd -W)"; MSYS_NO_PATHCONV=1 docker run --rm -v "$P:/src:ro" -v "$P/out/psp:/out" pspdev/pspdev sh /src/tools/build-psp.sh
-# -> out/psp/PSPController/EBOOT.PBP and pctlusb.prx
+# -> out/psp/PSPController/EBOOT.PBP and pctlusb.prx. Build them before the program: it carries
+#    them, to keep the copy on the memory stick up to date (src-tauri/src/psp_app.rs). Without
+#    them it is still built, and copies nothing.
 
 # The PSP app's screens in PPSSPP (a tour with made-up states; pictures in out/ppsspp_shots,
 # PPSSPP's own pictures of its screen, compared with them, in out/ppsspp_shots/screen):

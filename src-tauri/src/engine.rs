@@ -38,6 +38,7 @@ use crate::scale::Scaler;
 use crate::settings::{Choice, Settings};
 use crate::sound::{self, SoundCapture};
 use crate::usb::{self, Found, LinkRead, LinkWrite};
+use crate::psp_app::{self, Seen};
 use crate::{exclusive, input, pretend, testpic};
 
 /// Where the keys and the mouse go.
@@ -178,6 +179,12 @@ pub struct Status {
     pub vigem_setup: &'static str,
     /// Raven Suite Pro on this PC.
     pub pro: ProStatus,
+    /// While connected: the PSP's PSP-Controller is older than the one this program brings,
+    /// and how to update it. Empty otherwise.
+    pub psp_app_note: String,
+    /// The PSP is in USB mode and its memory stick has no PSP-Controller: the window offers to
+    /// copy it there.
+    pub can_copy_psp_app: bool,
 }
 
 /// Raven Suite Pro, for the window: how it stands, and whether it unlocks Downscaling.
@@ -260,6 +267,10 @@ struct St {
     /// Raven Suite Pro, as last looked (pro.rs; once a second).
     pro: crate::pro::Pro,
     windows_at: Option<u64>,
+    /// PSP-Controller's app on the memory stick while the PSP is in USB mode (psp_app.rs), and
+    /// when the program last looked for the stick.
+    stick: Seen,
+    stick_at: Option<u64>,
     /// Counts changes made from the window (settings, playing), so the watcher knows when
     /// what it looked up with the lock let go is out of date.
     changes: u64,
@@ -355,6 +366,8 @@ impl Engine {
             vigem_setup: "",
             pro: crate::pro::Pro::default(),
             windows_at: None,
+            stick: Seen::Nothing,
+            stick_at: None,
             changes: 0,
         };
         let list_windows = if demo { Vec::new } else { capture::list_windows };
@@ -445,7 +458,7 @@ impl Engine {
             match *pid {
                 proto::PID_PROJECTOR => "The PSP is running PSP-Projector's plugin, not PSP-Controller. Start PSP-Controller on the PSP.".into(),
                 p if proto::PID_CONNECT.contains(&p) => "The PSP is running PSP-Connect's plugin, not PSP-Controller. Start PSP-Controller on the PSP.".into(),
-                _ => "The PSP is in USB mode. Leave it, then start PSP-Controller on the PSP.".into(),
+                _ => stick_message(&st.stick),
             }
         } else {
             st.message.clone()
@@ -480,7 +493,39 @@ impl Engine {
             driver_busy: st.driver_busy,
             vigem_setup: st.vigem_setup,
             pro: ProStatus { standing: st.pro.standing, downscaling: st.pro.unlocks(crate::pro::DOWNSCALING) },
+            // The demo's pretend PSP runs no app of its own.
+            psp_app_note: st
+                .session
+                .as_ref()
+                .and_then(|s| s.reply.as_ref())
+                .filter(|_| !inner.demo)
+                .map(|reply| psp_app_note(reply.app_version, psp_app::built_in()))
+                .unwrap_or_default(),
+            can_copy_psp_app: st.session.is_none() && in_usb_mode(&st.found) && matches!(st.stick, Seen::Missing(_)) && psp_app::built_in().is_some(),
         }
+    }
+
+    /// Copies PSP-Controller to the memory stick of the PSP in USB mode, when it has none (the
+    /// window's button). The sentence to show.
+    pub fn copy_psp_app(&self) -> Result<String, String> {
+        let inner = &self.0;
+        let root = match &inner.lock().stick {
+            Seen::Missing(root) => root.clone(),
+            _ => return Err("The PSP's memory stick is not there any more: turn on USB mode on the PSP again.".into()),
+        };
+        let version = psp_app::built_in().ok_or("This build of PSP-Controller has no PSP app to copy.")?;
+        crate::log!("copying PSP-Controller {} to the PSP at {}", psp_app::text(version), root.display());
+        let seen = match psp_app::copy(&root, &psp_app::FILES) {
+            Ok(()) => Seen::Copied { root, to: version },
+            Err(e) => Seen::Failed { root, error: e.to_string() },
+        };
+        crate::log!("{}", stick_message(&seen));
+        let result = match &seen {
+            Seen::Failed { .. } => Err(stick_message(&seen)),
+            _ => Ok(format!("PSP-Controller {} is on the PSP now.", psp_app::text(version))),
+        };
+        inner.lock().stick = seen;
+        result
     }
 
     /// The picture last sent to the PSP (or, in the demo, what the pretend PSP shows), as
@@ -649,6 +694,79 @@ fn found_text(f: &Found) -> String {
     }
 }
 
+/// The PSP is on the cable in one of its own USB modes: its memory stick is (or is about to be)
+/// a drive.
+fn in_usb_mode(found: &Found) -> bool {
+    matches!(found, Found::OtherMode(pid) if proto::PID_PSP_SYSTEM.contains(pid))
+}
+
+/// While the PSP is in USB mode: looks for its memory stick every two seconds until there is one
+/// (Windows gives it a drive a moment after the PSP turns USB mode on), then replaces an older
+/// PSP-Controller on it (psp_app.rs). Forgets the stick when the PSP leaves USB mode. The files
+/// are read and written without the lock.
+fn tend_stick(inner: &Inner, usb_mode: bool, now: u64) {
+    if !usb_mode {
+        let mut st = inner.lock();
+        st.stick = Seen::Nothing;
+        st.stick_at = None;
+        return;
+    }
+    {
+        let mut st = inner.lock();
+        if st.stick != Seen::Nothing || st.stick_at.is_some_and(|t| now < t + 2000) {
+            return;
+        }
+        st.stick_at = Some(now);
+    }
+    let Some(ours) = psp_app::built_in() else { return };
+    let Some(root) = psp_app::pick(psp_app::sticks()) else { return };
+    let seen = psp_app::tend(&root, ours, &psp_app::FILES);
+    match &seen {
+        Seen::Missing(root) => crate::log!("the PSP's memory stick ({}) has no PSP-Controller", root.display()),
+        Seen::LeftAlone(root) => crate::log!("the PSP's memory stick ({}): {}", root.display(), match psp_app::look(root) {
+            psp_app::There::Version(v) => format!("PSP-Controller {} on it", psp_app::text(v)),
+            _ => format!("another program in {}", psp_app::APP_DIR),
+        }),
+        _ => crate::log!("{}", stick_message(&seen)),
+    }
+    inner.lock().stick = seen;
+}
+
+/// The connection's message while the PSP is in USB mode.
+fn stick_message(seen: &Seen) -> String {
+    match seen {
+        Seen::Updated { from, to, .. } => format!(
+            "PSP-Controller on the PSP is updated from {} to {}. Leave USB mode, then start it on the PSP.",
+            psp_app::text(*from),
+            psp_app::text(*to)
+        ),
+        Seen::Copied { to, .. } => format!("PSP-Controller {} is on the PSP now, under Game. Leave USB mode, then start it on the PSP.", psp_app::text(*to)),
+        Seen::Missing(root) => format!(
+            "PSP-Controller is not on the PSP's memory stick ({}) yet. Copy it there, then leave USB mode and start it on the PSP.",
+            psp_app::place(root)
+        ),
+        Seen::Failed { root, error } => format!(
+            "PSP-Controller could not be copied to the PSP's memory stick ({}): {}. Leave USB mode and turn it on again to try once more.",
+            psp_app::place(root),
+            error.trim_end_matches('.')
+        ),
+        Seen::Nothing | Seen::LeftAlone(_) => "The PSP is in USB mode. Leave it, then start PSP-Controller on the PSP.".into(),
+    }
+}
+
+/// While connected: what to say when the PSP's PSP-Controller (`theirs`) is older than the one
+/// this program brings (`ours`).
+fn psp_app_note(theirs: u32, ours: Option<u32>) -> String {
+    match ours {
+        Some(ours) if theirs < ours => format!(
+            "The PSP has PSP-Controller {}, and this program brings {}. To update it, quit PSP-Controller on the PSP and turn on USB mode: the new one is copied over by itself.",
+            psp_app::text(theirs),
+            psp_app::text(ours)
+        ),
+        _ => String::new(),
+    }
+}
+
 fn model_name(model: u8) -> String {
     match model {
         0 => "PSP-1000".into(),
@@ -716,7 +834,9 @@ fn watcher(inner: Arc<Inner>) {
                     last_found = Some(found.clone());
                 }
                 let ready = found == Found::Ready;
+                let usb_mode = in_usb_mode(&found);
                 inner.lock().found = found;
+                tend_stick(&inner, usb_mode, now);
                 if ready {
                     match usb::open() {
                         Ok((r, w)) => {
@@ -1500,6 +1620,39 @@ fn write_loop(inner: Arc<Inner>, id: u64, mut writer: Box<dyn LinkWrite>) {
 mod tests {
     use super::*;
     use crate::profiles;
+
+    #[test]
+    fn the_psp_app_on_the_memory_stick_is_explained() {
+        let d = PathBuf::from("D:\\");
+        assert_eq!(
+            stick_message(&Seen::Updated { root: d.clone(), from: 0x000100, to: 0x000201 }),
+            "PSP-Controller on the PSP is updated from 0.1.0 to 0.2.1. Leave USB mode, then start it on the PSP."
+        );
+        assert!(stick_message(&Seen::Missing(d.clone())).starts_with("PSP-Controller is not on the PSP's memory stick (D:) yet."));
+        assert!(stick_message(&Seen::Failed { root: d.clone(), error: "Access is denied. (os error 5)".into() }).contains("(D:): Access is denied. (os error 5). Leave USB mode"));
+        assert!(stick_message(&Seen::Failed { root: d.clone(), error: "The device is not ready.".into() }).contains("not ready. Leave"));
+        assert_eq!(stick_message(&Seen::Nothing), stick_message(&Seen::LeftAlone(d)));
+        // While connected: only an older app on the PSP is mentioned.
+        assert!(psp_app_note(0x000100, Some(0x000200)).starts_with("The PSP has PSP-Controller 0.1.0, and this program brings 0.2.0."));
+        assert_eq!(psp_app_note(0x000200, Some(0x000200)), "");
+        assert_eq!(psp_app_note(0x000300, Some(0x000200)), "");
+        assert_eq!(psp_app_note(0x000100, None), "");
+        assert!(in_usb_mode(&Found::OtherMode(0x01C8)));
+        assert!(!in_usb_mode(&Found::OtherMode(proto::PID_PROJECTOR)));
+        assert!(!in_usb_mode(&Found::Ready));
+    }
+
+    #[test]
+    fn the_demo_says_nothing_about_the_psp_app() {
+        let engine = Engine::new(None, true);
+        let threads = engine.start();
+        wait_for("the pretend PSP", || engine.status().connection == "connected");
+        let status = engine.status();
+        assert_eq!(status.psp_app_note, "");
+        assert!(!status.can_copy_psp_app);
+        assert!(engine.copy_psp_app().is_err());
+        engine.shutdown(Some(threads));
+    }
 
     /// A button on the pretend PSP, held long enough for the PSP app to see it.
     fn press(engine: &Engine, bit: u32, down: bool) {

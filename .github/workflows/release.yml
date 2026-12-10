@@ -89,6 +89,19 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+      # The PSP app goes into the program, which keeps the copy on the memory stick up to date
+      # (src-tauri/src/psp_app.rs; build.rs takes it from out/psp/PSPController).
+      - uses: actions/download-artifact@v4
+        with:
+          name: psp
+          path: out/zip
+      - name: PSP app for the program
+        shell: pwsh
+        run: |
+          Expand-Archive out/zip/PSP-Controller-PSP.zip -DestinationPath out/zip
+          New-Item -ItemType Directory -Force out/psp | Out-Null
+          Copy-Item -Recurse out/zip/PSP/GAME/PSPController out/psp/
+          Get-ChildItem out/psp/PSPController
       - run: npm ci
       - name: Interface checks and tests
         shell: bash

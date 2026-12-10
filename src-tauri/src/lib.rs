@@ -15,6 +15,7 @@ pub mod pretend;
 pub mod pro;
 pub mod profiles;
 pub mod proto;
+pub mod psp_app;
 pub mod psp;
 pub mod scale;
 pub mod settings;
@@ -165,6 +166,7 @@ pub fn run() {
             commands::set_playing,
             commands::setup_driver,
             commands::install_vigem,
+            commands::copy_psp_app,
             commands::demo_button,
             commands::demo_stick,
         ])
