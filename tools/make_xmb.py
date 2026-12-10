@@ -82,12 +82,15 @@ class Art:
         w, h = img.size
         mask = Image.new("L", (w * scale, h * scale), 0)
         draw = ImageDraw.Draw(mask)
-        half = weight * scale / 2
-        # its drawing for this size, if it has one
-        for path in make_icon.GLYPHS.get(self.glyph + "-large", make_icon.GLYPHS[self.glyph]):
+        # its drawing for this size, if it has one, with what is inside its outline in a finer line
+        large = self.glyph + "-large"
+        outline = [(path, weight) for path in make_icon.GLYPHS.get(large, make_icon.GLYPHS[self.glyph])]
+        inside = [(path, weight * make_icon.FINE_LINE) for path in make_icon.FINE.get(large, [])]
+        for path, line_weight in outline + inside:
+            half = line_weight * scale / 2
             for line in make_icon.flatten(path):
                 points = [((left + x * side / 24) * scale, (top + y * side / 24) * scale) for x, y in line]
-                draw.line(points, fill=255, width=round(weight * scale), joint="curve")
+                draw.line(points, fill=255, width=round(line_weight * scale), joint="curve")
                 for x, y in (points[0], points[-1]):        # round ends, as the hub draws them
                     draw.ellipse((x - half, y - half, x + half, y + half), fill=255)
         mask = mask.resize((w, h), Image.LANCZOS).point(lambda v: round(v * opacity))
