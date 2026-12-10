@@ -117,11 +117,57 @@ jobs:
           if-no-files-found: error
           path: out/PSP-Controller.exe
 
+  # Signs the tested program with Raven Suite's code signing certificate (Azure Artifact Signing),
+  # so Windows names its publisher. Only this job can sign: it runs in the "signing" environment,
+  # whose sign-in Azure accepts for main and v* tags of this repository only. The signed program
+  # replaces the unsigned one among the run's files.
+  sign:
+    name: Sign the program
+    needs: windows
+    runs-on: windows-latest
+    environment: signing
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: out
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: https://eus.codesigning.azure.net/
+          signing-account-name: ravensuite
+          certificate-profile-name: ravensuite
+          files: ${{ github.workspace }}\out\PSP-Controller.exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          description: PSP-Controller
+          description-url: https://raven-suite.com/
+      - name: Check the signature
+        shell: pwsh
+        run: |
+          $sig = Get-AuthenticodeSignature out/PSP-Controller.exe
+          if ($sig.Status -ne 'Valid') { throw "PSP-Controller.exe is not signed: $($sig.StatusMessage)" }
+          "Signed by $($sig.SignerCertificate.Subject), timestamped by $($sig.TimeStamperCertificate.Subject)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          overwrite: true
+          if-no-files-found: error
+          path: out/PSP-Controller.exe
+
   # A tag vX.Y.Z publishes the files as control-vX.Y.Z in the public raven-suite-releases, where
   # Raven Suite installs PSP-Controller from.
   publish:
     name: Publish
-    needs: [version, windows]
+    needs: [version, sign]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
