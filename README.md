@@ -338,5 +338,11 @@ Not built yet. The parts that differ are kept apart for that:
 
 ## Licence
 
-Private, all rights reserved. Third-party parts and their licences:
+Copyright (C) 2026 Mahir Hassan. PSP-Controller is free software: you can share and change it under the GNU General Public License, version 3 or
+(at your option) any later version. See [LICENSE](LICENSE).
+
+The licence covers the code, not the Raven Suite name, the raven logo or the apps' names and
+icons: see [TRADEMARKS.md](TRADEMARKS.md).
+
+Third-party parts and their licences:
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
