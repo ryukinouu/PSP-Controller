@@ -24,11 +24,11 @@
   // The whole drawing; the PSP-3000's body in the middle, near its own proportions (169 × 71 mm);
   // what each button presses in a column on each side, L and R above, SELECT and START below.
   const VW = 1000
-  const VH = 384
+  const VH = 388
   const BX = 150
   const BY = 52
   const BW = 700
-  const BH = 292
+  const BH = 296
   // The body's rounded ends: how wide each is, and how square (0.55 would be a half circle).
   const END = BH / 2
   const SQUARE = 0.6
@@ -52,7 +52,7 @@
   const WELL = 24
   const NUB = 16.5
   // The row of small keys under the screen.
-  const ROW_Y = BY + 276
+  const ROW_Y = BY + 280
   const HOME_X = BX + 186           // under the screen, as far in from its left as START is from its right
   const VOL_X = BX + 246
   const SELECT_X = BX + 464
