@@ -1,0 +1,196 @@
+<script lang="ts">
+  // Where the picture comes from: any window (a game's window also picks the profile last used
+  // with its program), the whole screen, or the test picture; whether the picture and the
+  // sound go to the PSP, and how the picture is made to fit.
+  import { choiceLabel, gameLabel, windowLabel } from './format.ts'
+  import Icon from './Icon.svelte'
+  import { app, choose, currentProfile, editProfile, refreshWindows, setKeysOnlyToGame } from './store.svelte.ts'
+  import type { Choice } from './types.ts'
+
+  const profile = $derived(currentProfile())
+  const choice = $derived(app.setup?.choice ?? null)
+  const s = $derived(app.status)
+  const demo = $derived(!!app.setup?.demo)
+  const same = (a: string, b: string | undefined) => a.toLowerCase() === (b ?? '').toLowerCase()
+
+  const selected = $derived.by(() => {
+    if (!choice) return 'none'
+    if (choice.kind !== 'window') return choice.kind
+    const mine = app.windows.filter((w) => same(w.program, choice.program) && (!choice.folder || same(w.folder, choice.folder)))
+    const w = mine.find((w) => w.title === choice.title) ?? mine[0]
+    return w ? `w${w.id}` : 'missing'
+  })
+  const game = $derived(
+    choice?.kind === 'window'
+      ? app.setup?.games.find((g) => same(g.program, choice.program) && (!g.folder || !choice.folder || same(g.folder, choice.folder)))
+      : undefined,
+  )
+
+  function pick(value: string) {
+    let next: Choice | null = null
+    if (value === 'screen' || value === 'test') next = { kind: value }
+    else if (value.startsWith('w')) {
+      const w = app.windows.find((w) => `w${w.id}` === value)
+      if (w) next = { kind: 'window', program: w.program, title: w.title, folder: w.folder }
+    } else if (value === 'missing') return
+    void choose(next)
+  }
+</script>
+
+{#if profile}
+  <section class="surface card">
+    <h3 class="section-title">Picture</h3>
+    <div class="line">
+      <select class="choice wide" aria-label="The picture to send" value={selected} onchange={(e) => pick(e.currentTarget.value)} onfocus={refreshWindows}>
+        <option value="none">Choose the game's window…</option>
+        {#if selected === 'missing' && choice?.kind === 'window'}
+          <option value="missing">{choice.title} (not open)</option>
+        {/if}
+        {#if !demo}
+          <optgroup label="Windows">
+            {#each app.windows as w (w.id)}
+              <option value="w{w.id}">{windowLabel(w)}{w.minimized ? ' (minimized)' : ''}</option>
+            {/each}
+          </optgroup>
+        {/if}
+        <optgroup label="Other">
+          {#if !demo}<option value="screen">The whole screen</option>{/if}
+          <option value="test">Test picture (times the delay)</option>
+        </optgroup>
+      </select>
+      <button class="btn btn-ghost btn-icon btn-s" aria-label="Look for windows again" onclick={refreshWindows}><Icon name="refresh" size={14} /></button>
+    </div>
+    <p class="hint">
+      {#if s?.targetNote}
+        <span class="warn">{s.targetNote}</span>
+      {:else if s?.target}
+        {choiceLabel(choice)}: {s.pc.sourceWidth > 0 ? `${s.pc.sourceWidth} × ${s.pc.sourceHeight}` : `${s.target.width} × ${s.target.height}`}{s.inFront ? ', in front' : ''}.
+      {:else if choice?.kind === 'test'}
+        A picture of PSP-Controller's own. Hold × on the PSP: the square in the middle turns white, and the PSP times how long that took.
+      {:else if choice?.kind === 'screen'}
+        The main screen, all of it, for a game that cannot be captured as a window.
+      {:else}
+        Any window: the game's, an emulator's, a launcher's.
+      {/if}
+    </p>
+    {#if game}
+      <p class="hint">{gameLabel(game)} plays with {profile.name}: choosing its window again picks that profile.</p>
+    {/if}
+    {#if !choice || choice.kind === 'window'}
+      <p class="hint fullscreen">
+        A game in exclusive full screen may give a black or frozen picture and minimizes when another window comes up: set it to windowed or
+        borderless (full-screen window) in its options. If it has neither, choose the whole screen.
+      </p>
+    {/if}
+
+    <div class="toggles">
+      <div class="toggle">
+        <span><strong>Picture on the PSP</strong><small>The game's window, on the PSP's screen</small></span>
+        <button class="switch" role="switch" aria-checked={profile.picture} aria-label="Picture on the PSP" onclick={() => editProfile((p) => (p.picture = !p.picture))}
+        ></button>
+      </div>
+      <div class="toggle">
+        <span
+          ><strong>Sound on the PSP</strong><small
+            >{s?.soundError ? s.soundError : s?.soundOn ? 'The game’s sound, and only the game’s, plays on the PSP' : 'Only the game’s own sound is sent'}</small
+          ></span
+        >
+        <button class="switch" role="switch" aria-checked={profile.sound} aria-label="Sound on the PSP" onclick={() => editProfile((p) => (p.sound = !p.sound))}
+        ></button>
+      </div>
+      <div class="toggle">
+        <span><strong>Fill the PSP's screen</strong><small>16:9 games fill it with no bars; other shapes keep theirs</small></span>
+        <button class="switch" role="switch" aria-checked={profile.fill} aria-label="Fill the PSP's screen" onclick={() => editProfile((p) => (p.fill = !p.fill))}
+        ></button>
+      </div>
+      <div class="toggle">
+        <span><strong>Keys only to the game</strong><small>PSP buttons press keys only while the game's window is in front</small></span>
+        <button
+          class="switch"
+          role="switch"
+          aria-checked={app.setup?.keysOnlyToGame}
+          aria-label="Keys only to the game"
+          onclick={() => setKeysOnlyToGame(!app.setup?.keysOnlyToGame)}
+        ></button>
+      </div>
+    </div>
+
+    <div class="line options">
+      <label>
+        <span>Scaling</span>
+        <select class="choice" value={profile.filter} onchange={(e) => editProfile((p) => (p.filter = e.currentTarget.value as 'area' | 'nearest'))}>
+          <option value="area">Sharp (area)</option>
+          <option value="nearest">Blocky (nearest)</option>
+        </select>
+      </label>
+      <label>
+        <span>At most</span>
+        <select class="choice" value={String(profile.maxFps)} onchange={(e) => editProfile((p) => (p.maxFps = Number(e.currentTarget.value)))}>
+          <option value="60">60 pictures a second</option>
+          <option value="30">30 pictures a second</option>
+          <option value="20">20 pictures a second</option>
+        </select>
+      </label>
+    </div>
+  </section>
+{/if}
+
+<style>
+  .card {
+    padding: 4px 18px 18px;
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .wide {
+    flex: 1;
+    min-width: 0;
+  }
+  .hint {
+    margin: 8px 2px 6px;
+    color: var(--text-3);
+    font-size: 12.5px;
+  }
+  .warn {
+    color: var(--warn);
+  }
+  .toggles {
+    display: grid;
+    margin: 6px 0 10px;
+  }
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 9px 2px;
+  }
+  .toggle + .toggle {
+    border-top: 1px solid var(--line);
+  }
+  .toggle > span {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  .toggle strong {
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .toggle small {
+    color: var(--text-3);
+    font-size: 12px;
+  }
+  .options {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .options label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-2);
+    font-size: 13px;
+  }
+</style>

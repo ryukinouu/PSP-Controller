@@ -1,0 +1,816 @@
+{
+  "profiles": [
+    {
+      "id": "keyboard-arrows",
+      "name": "Keyboard: arrow keys",
+      "builtin": true,
+      "buttons": {
+        "circle": "KeyX",
+        "cross": "KeyZ",
+        "down": "ArrowDown",
+        "l": "ShiftLeft",
+        "left": "ArrowLeft",
+        "r": "Space",
+        "right": "ArrowRight",
+        "select": "Escape",
+        "square": "KeyC",
+        "start": "Enter",
+        "triangle": "KeyV",
+        "up": "ArrowUp"
+      },
+      "combos": {
+        "l": "KeyQ",
+        "r": "KeyW"
+      },
+      "stick": "keys",
+      "selectStick": null,
+      "stickKeys": [
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight"
+      ],
+      "deadZone": 50,
+      "analogDeadZone": 15,
+      "mouseSpeed": 900,
+      "mouseAccel": 25,
+      "minHoldMs": 34,
+      "selectHoldMs": 400,
+      "picture": true,
+      "sound": true,
+      "filter": "area",
+      "fill": true,
+      "maxFps": 60,
+      "notes": "The arrow keys move (the D-pad and the stick); Cross, Circle, Square and Triangle are Z, X, C and V, L is Shift (run), R is Space, START is Enter and SELECT is Esc. SELECT + L and SELECT + R are Q and W (the page keys of RPG Maker games). Change any of them to the game's keys."
+    },
+    {
+      "id": "keyboard-wasd",
+      "name": "Keyboard: WASD",
+      "builtin": true,
+      "buttons": {
+        "circle": "Escape",
+        "cross": "Space",
+        "down": "KeyS",
+        "l": "KeyQ",
+        "left": "KeyA",
+        "r": "KeyE",
+        "right": "KeyD",
+        "select": "KeyM",
+        "square": "ShiftLeft",
+        "start": "Escape",
+        "triangle": "Tab",
+        "up": "KeyW"
+      },
+      "combos": {
+        "l": "KeyR",
+        "r": "KeyF"
+      },
+      "stick": "keys",
+      "selectStick": null,
+      "stickKeys": [
+        "KeyW",
+        "KeyS",
+        "KeyA",
+        "KeyD"
+      ],
+      "deadZone": 45,
+      "analogDeadZone": 15,
+      "mouseSpeed": 900,
+      "mouseAccel": 25,
+      "minHoldMs": 34,
+      "selectHoldMs": 400,
+      "picture": true,
+      "sound": true,
+      "filter": "area",
+      "fill": true,
+      "maxFps": 60,
+      "notes": "W, A, S and D move (the D-pad and the stick); Cross is Space, Circle and START are Esc, Square is Shift (run), Triangle is Tab, L and R are Q and E, SELECT is M. SELECT + L and SELECT + R are R and F. Change any of them to the game's keys."
+    },
+    {
+      "id": "gamepad",
+      "name": "Gamepad: Xbox controller",
+      "builtin": true,
+      "buttons": {
+        "circle": "PadB",
+        "cross": "PadA",
+        "down": "PadDown",
+        "l": "PadLB",
+        "left": "PadLeft",
+        "r": "PadRB",
+        "right": "PadRight",
+        "select": "PadBack",
+        "square": "PadX",
+        "start": "PadStart",
+        "triangle": "PadY",
+        "up": "PadUp"
+      },
+      "combos": {
+        "l": "PadLT",
+        "r": "PadRT",
+        "square": "PadLS",
+        "triangle": "PadRS"
+      },
+      "stick": "padLeft",
+      "selectStick": "padRight",
+      "stickKeys": [
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight"
+      ],
+      "deadZone": 50,
+      "analogDeadZone": 15,
+      "mouseSpeed": 900,
+      "mouseAccel": 25,
+      "minHoldMs": 34,
+      "selectHoldMs": 400,
+      "picture": true,
+      "sound": true,
+      "filter": "area",
+      "fill": true,
+      "maxFps": 60,
+      "notes": "A virtual Xbox controller, for games that read only a gamepad. The stick is the left stick, and with SELECT held the right stick. L and R are LB and RB; SELECT + L and SELECT + R pull LT and RT; SELECT + Square and SELECT + Triangle click the left and the right stick. SELECT tapped is Back."
+    },
+    {
+      "id": "mouse",
+      "name": "Mouse",
+      "builtin": true,
+      "buttons": {
+        "circle": "MouseRight",
+        "cross": "MouseLeft",
+        "down": "ArrowDown",
+        "l": "WheelUp",
+        "left": "ArrowLeft",
+        "r": "WheelDown",
+        "right": "ArrowRight",
+        "select": "Tab",
+        "square": "Space",
+        "start": "Escape",
+        "triangle": "Enter",
+        "up": "ArrowUp"
+      },
+      "combos": {},
+      "stick": "mouse",
+      "selectStick": null,
+      "stickKeys": [
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight"
+      ],
+      "deadZone": 50,
+      "analogDeadZone": 15,
+      "mouseSpeed": 900,
+      "mouseAccel": 25,
+      "minHoldMs": 34,
+      "selectHoldMs": 400,
+      "picture": true,
+      "sound": true,
+      "filter": "area",
+      "fill": true,
+      "maxFps": 60,
+      "notes": "The stick moves the pointer, slowly when pushed a little and fast when pushed all the way; Cross is the left click, Circle the right click, L and R turn the wheel. The D-pad is the arrow keys, Square Space, Triangle Enter, START Esc and SELECT Tab."
+    }
+  ],
+  "builtinIds": [
+    "keyboard-arrows",
+    "keyboard-wasd",
+    "gamepad",
+    "mouse"
+  ],
+  "changed": [],
+  "defaultId": "keyboard-arrows",
+  "current": "keyboard-arrows",
+  "choice": null,
+  "games": [],
+  "keysOnlyToGame": true,
+  "keys": [
+    {
+      "code": "KeyA",
+      "label": "A",
+      "group": "key"
+    },
+    {
+      "code": "KeyB",
+      "label": "B",
+      "group": "key"
+    },
+    {
+      "code": "KeyC",
+      "label": "C",
+      "group": "key"
+    },
+    {
+      "code": "KeyD",
+      "label": "D",
+      "group": "key"
+    },
+    {
+      "code": "KeyE",
+      "label": "E",
+      "group": "key"
+    },
+    {
+      "code": "KeyF",
+      "label": "F",
+      "group": "key"
+    },
+    {
+      "code": "KeyG",
+      "label": "G",
+      "group": "key"
+    },
+    {
+      "code": "KeyH",
+      "label": "H",
+      "group": "key"
+    },
+    {
+      "code": "KeyI",
+      "label": "I",
+      "group": "key"
+    },
+    {
+      "code": "KeyJ",
+      "label": "J",
+      "group": "key"
+    },
+    {
+      "code": "KeyK",
+      "label": "K",
+      "group": "key"
+    },
+    {
+      "code": "KeyL",
+      "label": "L",
+      "group": "key"
+    },
+    {
+      "code": "KeyM",
+      "label": "M",
+      "group": "key"
+    },
+    {
+      "code": "KeyN",
+      "label": "N",
+      "group": "key"
+    },
+    {
+      "code": "KeyO",
+      "label": "O",
+      "group": "key"
+    },
+    {
+      "code": "KeyP",
+      "label": "P",
+      "group": "key"
+    },
+    {
+      "code": "KeyQ",
+      "label": "Q",
+      "group": "key"
+    },
+    {
+      "code": "KeyR",
+      "label": "R",
+      "group": "key"
+    },
+    {
+      "code": "KeyS",
+      "label": "S",
+      "group": "key"
+    },
+    {
+      "code": "KeyT",
+      "label": "T",
+      "group": "key"
+    },
+    {
+      "code": "KeyU",
+      "label": "U",
+      "group": "key"
+    },
+    {
+      "code": "KeyV",
+      "label": "V",
+      "group": "key"
+    },
+    {
+      "code": "KeyW",
+      "label": "W",
+      "group": "key"
+    },
+    {
+      "code": "KeyX",
+      "label": "X",
+      "group": "key"
+    },
+    {
+      "code": "KeyY",
+      "label": "Y",
+      "group": "key"
+    },
+    {
+      "code": "KeyZ",
+      "label": "Z",
+      "group": "key"
+    },
+    {
+      "code": "Digit1",
+      "label": "1",
+      "group": "key"
+    },
+    {
+      "code": "Digit2",
+      "label": "2",
+      "group": "key"
+    },
+    {
+      "code": "Digit3",
+      "label": "3",
+      "group": "key"
+    },
+    {
+      "code": "Digit4",
+      "label": "4",
+      "group": "key"
+    },
+    {
+      "code": "Digit5",
+      "label": "5",
+      "group": "key"
+    },
+    {
+      "code": "Digit6",
+      "label": "6",
+      "group": "key"
+    },
+    {
+      "code": "Digit7",
+      "label": "7",
+      "group": "key"
+    },
+    {
+      "code": "Digit8",
+      "label": "8",
+      "group": "key"
+    },
+    {
+      "code": "Digit9",
+      "label": "9",
+      "group": "key"
+    },
+    {
+      "code": "Digit0",
+      "label": "0",
+      "group": "key"
+    },
+    {
+      "code": "Enter",
+      "label": "Enter",
+      "group": "key"
+    },
+    {
+      "code": "Escape",
+      "label": "Esc",
+      "group": "key"
+    },
+    {
+      "code": "Backspace",
+      "label": "Backspace",
+      "group": "key"
+    },
+    {
+      "code": "Tab",
+      "label": "Tab",
+      "group": "key"
+    },
+    {
+      "code": "Space",
+      "label": "Space",
+      "group": "key"
+    },
+    {
+      "code": "Minus",
+      "label": "-",
+      "group": "key"
+    },
+    {
+      "code": "Equal",
+      "label": "=",
+      "group": "key"
+    },
+    {
+      "code": "BracketLeft",
+      "label": "[",
+      "group": "key"
+    },
+    {
+      "code": "BracketRight",
+      "label": "]",
+      "group": "key"
+    },
+    {
+      "code": "Backslash",
+      "label": "\\",
+      "group": "key"
+    },
+    {
+      "code": "Semicolon",
+      "label": ";",
+      "group": "key"
+    },
+    {
+      "code": "Quote",
+      "label": "'",
+      "group": "key"
+    },
+    {
+      "code": "Backquote",
+      "label": "`",
+      "group": "key"
+    },
+    {
+      "code": "Comma",
+      "label": ",",
+      "group": "key"
+    },
+    {
+      "code": "Period",
+      "label": ".",
+      "group": "key"
+    },
+    {
+      "code": "Slash",
+      "label": "/",
+      "group": "key"
+    },
+    {
+      "code": "CapsLock",
+      "label": "Caps Lock",
+      "group": "key"
+    },
+    {
+      "code": "F1",
+      "label": "F1",
+      "group": "key"
+    },
+    {
+      "code": "F2",
+      "label": "F2",
+      "group": "key"
+    },
+    {
+      "code": "F3",
+      "label": "F3",
+      "group": "key"
+    },
+    {
+      "code": "F4",
+      "label": "F4",
+      "group": "key"
+    },
+    {
+      "code": "F5",
+      "label": "F5",
+      "group": "key"
+    },
+    {
+      "code": "F6",
+      "label": "F6",
+      "group": "key"
+    },
+    {
+      "code": "F7",
+      "label": "F7",
+      "group": "key"
+    },
+    {
+      "code": "F8",
+      "label": "F8",
+      "group": "key"
+    },
+    {
+      "code": "F9",
+      "label": "F9",
+      "group": "key"
+    },
+    {
+      "code": "F10",
+      "label": "F10",
+      "group": "key"
+    },
+    {
+      "code": "F11",
+      "label": "F11",
+      "group": "key"
+    },
+    {
+      "code": "F12",
+      "label": "F12",
+      "group": "key"
+    },
+    {
+      "code": "Insert",
+      "label": "Insert",
+      "group": "key"
+    },
+    {
+      "code": "Home",
+      "label": "Home",
+      "group": "key"
+    },
+    {
+      "code": "PageUp",
+      "label": "Page Up",
+      "group": "key"
+    },
+    {
+      "code": "Delete",
+      "label": "Delete",
+      "group": "key"
+    },
+    {
+      "code": "End",
+      "label": "End",
+      "group": "key"
+    },
+    {
+      "code": "PageDown",
+      "label": "Page Down",
+      "group": "key"
+    },
+    {
+      "code": "ArrowRight",
+      "label": "→",
+      "group": "key"
+    },
+    {
+      "code": "ArrowLeft",
+      "label": "←",
+      "group": "key"
+    },
+    {
+      "code": "ArrowDown",
+      "label": "↓",
+      "group": "key"
+    },
+    {
+      "code": "ArrowUp",
+      "label": "↑",
+      "group": "key"
+    },
+    {
+      "code": "ShiftLeft",
+      "label": "Shift",
+      "group": "key"
+    },
+    {
+      "code": "ShiftRight",
+      "label": "Right Shift",
+      "group": "key"
+    },
+    {
+      "code": "ControlLeft",
+      "label": "Ctrl",
+      "group": "key"
+    },
+    {
+      "code": "ControlRight",
+      "label": "Right Ctrl",
+      "group": "key"
+    },
+    {
+      "code": "AltLeft",
+      "label": "Alt",
+      "group": "key"
+    },
+    {
+      "code": "AltRight",
+      "label": "Right Alt",
+      "group": "key"
+    },
+    {
+      "code": "Numpad0",
+      "label": "Num 0",
+      "group": "key"
+    },
+    {
+      "code": "Numpad1",
+      "label": "Num 1",
+      "group": "key"
+    },
+    {
+      "code": "Numpad2",
+      "label": "Num 2",
+      "group": "key"
+    },
+    {
+      "code": "Numpad3",
+      "label": "Num 3",
+      "group": "key"
+    },
+    {
+      "code": "Numpad4",
+      "label": "Num 4",
+      "group": "key"
+    },
+    {
+      "code": "Numpad5",
+      "label": "Num 5",
+      "group": "key"
+    },
+    {
+      "code": "Numpad6",
+      "label": "Num 6",
+      "group": "key"
+    },
+    {
+      "code": "Numpad7",
+      "label": "Num 7",
+      "group": "key"
+    },
+    {
+      "code": "Numpad8",
+      "label": "Num 8",
+      "group": "key"
+    },
+    {
+      "code": "Numpad9",
+      "label": "Num 9",
+      "group": "key"
+    },
+    {
+      "code": "NumpadAdd",
+      "label": "Num +",
+      "group": "key"
+    },
+    {
+      "code": "NumpadSubtract",
+      "label": "Num -",
+      "group": "key"
+    },
+    {
+      "code": "NumpadMultiply",
+      "label": "Num *",
+      "group": "key"
+    },
+    {
+      "code": "NumpadDivide",
+      "label": "Num /",
+      "group": "key"
+    },
+    {
+      "code": "NumpadDecimal",
+      "label": "Num .",
+      "group": "key"
+    },
+    {
+      "code": "NumpadEnter",
+      "label": "Num Enter",
+      "group": "key"
+    },
+    {
+      "code": "MouseLeft",
+      "label": "Left click",
+      "group": "mouse"
+    },
+    {
+      "code": "MouseRight",
+      "label": "Right click",
+      "group": "mouse"
+    },
+    {
+      "code": "MouseMiddle",
+      "label": "Middle click",
+      "group": "mouse"
+    },
+    {
+      "code": "WheelUp",
+      "label": "Wheel up",
+      "group": "mouse"
+    },
+    {
+      "code": "WheelDown",
+      "label": "Wheel down",
+      "group": "mouse"
+    },
+    {
+      "code": "PadA",
+      "label": "Pad A",
+      "group": "pad"
+    },
+    {
+      "code": "PadB",
+      "label": "Pad B",
+      "group": "pad"
+    },
+    {
+      "code": "PadX",
+      "label": "Pad X",
+      "group": "pad"
+    },
+    {
+      "code": "PadY",
+      "label": "Pad Y",
+      "group": "pad"
+    },
+    {
+      "code": "PadLB",
+      "label": "Pad LB",
+      "group": "pad"
+    },
+    {
+      "code": "PadRB",
+      "label": "Pad RB",
+      "group": "pad"
+    },
+    {
+      "code": "PadLT",
+      "label": "Pad LT",
+      "group": "pad"
+    },
+    {
+      "code": "PadRT",
+      "label": "Pad RT",
+      "group": "pad"
+    },
+    {
+      "code": "PadBack",
+      "label": "Pad Back",
+      "group": "pad"
+    },
+    {
+      "code": "PadStart",
+      "label": "Pad Start",
+      "group": "pad"
+    },
+    {
+      "code": "PadLS",
+      "label": "Pad left stick click",
+      "group": "pad"
+    },
+    {
+      "code": "PadRS",
+      "label": "Pad right stick click",
+      "group": "pad"
+    },
+    {
+      "code": "PadUp",
+      "label": "Pad ↑",
+      "group": "pad"
+    },
+    {
+      "code": "PadDown",
+      "label": "Pad ↓",
+      "group": "pad"
+    },
+    {
+      "code": "PadLeft",
+      "label": "Pad ←",
+      "group": "pad"
+    },
+    {
+      "code": "PadRight",
+      "label": "Pad →",
+      "group": "pad"
+    },
+    {
+      "code": "PadRStickUp",
+      "label": "Right stick ↑",
+      "group": "pad"
+    },
+    {
+      "code": "PadRStickDown",
+      "label": "Right stick ↓",
+      "group": "pad"
+    },
+    {
+      "code": "PadRStickLeft",
+      "label": "Right stick ←",
+      "group": "pad"
+    },
+    {
+      "code": "PadRStickRight",
+      "label": "Right stick →",
+      "group": "pad"
+    }
+  ],
+  "buttons": [
+    "up",
+    "down",
+    "left",
+    "right",
+    "cross",
+    "circle",
+    "square",
+    "triangle",
+    "l",
+    "r",
+    "start",
+    "select"
+  ],
+  "version": "0.1.0",
+  "demo": true,
+  "vigemPage": "https://github.com/nefarius/ViGEmBus/releases/latest"
+}

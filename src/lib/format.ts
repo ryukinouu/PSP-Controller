@@ -1,0 +1,212 @@
+// Words and numbers for the window, kept apart from the components so they can be tested.
+
+import type { Choice, KeyName, Profile, Status, StickMode, WindowInfo } from './types.ts'
+
+/** The PSP model from sceKernelGetModel(). */
+export function modelName(model: number): string {
+  switch (model) {
+    case 0:
+      return 'PSP-1000'
+    case 1:
+      return 'PSP-2000'
+    case 2:
+    case 3:
+    case 5:
+    case 6:
+    case 8:
+      return 'PSP-3000'
+    case 4:
+      return 'PSP Go'
+    case 10:
+      return 'PSP Street'
+    default:
+      return 'PSP'
+  }
+}
+
+/** The connection, in a few words, for the pill at the top. */
+export function connectionLabel(s: Status): string {
+  switch (s.connection) {
+    case 'connected':
+      return s.psp ? `${modelName(s.psp.model)} connected` : 'PSP connected'
+    case 'connecting':
+      return 'Connecting'
+    case 'noDriver':
+      return 'PSP needs its driver'
+    case 'otherMode':
+      return 'PSP in another mode'
+    case 'refused':
+      return 'Paused for another app'
+    default:
+      return 'Looking for the PSP'
+  }
+}
+
+/** The tone of the pill: ok, warn, danger or quiet. */
+export function connectionTone(s: Status): 'ok' | 'warn' | 'danger' | 'quiet' {
+  switch (s.connection) {
+    case 'connected':
+      return 'ok'
+    case 'noDriver':
+    case 'otherMode':
+    case 'connecting':
+      return 'warn'
+    case 'refused':
+      return 'danger'
+    default:
+      return 'quiet'
+  }
+}
+
+/** What to do now, under the pill. */
+export function connectionHint(s: Status): string {
+  if (s.message) return s.message
+  switch (s.connection) {
+    case 'searching':
+      return 'Start PSP-Controller on the PSP and connect it to this computer with a USB cable.'
+    case 'noDriver':
+      return 'Windows has not given the PSP its driver yet. Set it up once, and PSP-Controller finds the PSP from then on.'
+    case 'connecting':
+      return 'The PSP answered; saying hello.'
+    default:
+      return ''
+  }
+}
+
+/** A key's name for people: "Space", "W", "Left Shift"; "Nothing" for none. */
+export function keyLabel(code: string, keys: KeyName[]): string {
+  if (!code) return 'Nothing'
+  return keys.find((k) => k.code === code)?.label ?? code
+}
+
+/** The key code a key press names, if the app can press that key: KeyboardEvent.code is what
+ *  the core uses too (keys.rs). */
+export function keyFromEvent(e: { code: string }, keys: KeyName[]): string | null {
+  return keys.some((k) => k.code === e.code) ? e.code : null
+}
+
+/** The PSP's buttons as the window names them. */
+export const BUTTON_LABELS: Record<string, string> = {
+  up: 'Up',
+  down: 'Down',
+  left: 'Left',
+  right: 'Right',
+  cross: 'Cross',
+  circle: 'Circle',
+  square: 'Square',
+  triangle: 'Triangle',
+  l: 'L',
+  r: 'R',
+  start: 'START',
+  select: 'SELECT',
+}
+
+/** Where the picture comes from, in words. */
+export function choiceLabel(choice: Choice | null): string {
+  if (!choice) return 'No picture chosen'
+  switch (choice.kind) {
+    case 'screen':
+      return 'The whole screen'
+    case 'test':
+      return 'Test picture'
+    case 'window':
+      return choice.title
+  }
+}
+
+/** A window in the picker: its title, and its program when that adds something. */
+export function windowLabel(w: WindowInfo): string {
+  const program = w.program.replace(/\.exe$/i, '')
+  const title = w.title.length > 70 ? `${w.title.slice(0, 67)}...` : w.title
+  return title.toLowerCase().includes(program.toLowerCase()) ? title : `${title} (${program})`
+}
+
+/** A game's program for people: its file name, or its folder's name too when the file's name
+ *  says little (every RPG Maker game's is Game.exe): "Lantern Keep (Game.exe)". */
+export function gameLabel(g: { program: string; folder: string }): string {
+  const name = g.program.replace(/\.exe$/i, '').toLowerCase()
+  const folder = g.folder.toLowerCase()
+  return g.folder && !folder.includes(name) && !name.includes(folder) ? `${g.folder} (${g.program})` : g.program
+}
+
+/** What the stick can do, as the window names it. */
+export const STICK_MODES: [StickMode, string][] = [
+  ['keys', 'Keys'],
+  ['mouse', 'Mouse'],
+  ['padLeft', 'Left stick'],
+  ['padRight', 'Right stick'],
+  ['off', 'Off'],
+]
+
+export function stickModeLabel(mode: StickMode): string {
+  return STICK_MODES.find((m) => m[0] === mode)?.[1] ?? mode
+}
+
+/** Whether the profile moves the mouse with the stick (with SELECT held or not). */
+export function stickMoves(p: Profile, mode: StickMode): boolean {
+  return p.stick === mode || p.selectStick === mode
+}
+
+/** The virtual controller, in a sentence; its tone. Empty when the profile does not use it. */
+export function padNote(s: Status): { text: string; tone: 'info' | 'warn' } {
+  switch (s.pad) {
+    case 'missing':
+      return {
+        text:
+          'This profile plays a virtual Xbox controller, for games that read only a gamepad. It needs the ViGEmBus driver, which is not on this PC: ' +
+          'get ViGEmBus 1.22.0 from its page and install it (it is no longer worked on, but works on Windows 10 and 11), and PSP-Controller finds it by itself. ' +
+          'PSP-Controller installs no driver for it.',
+        tone: 'warn',
+      }
+    case 'unsupported':
+    case 'error':
+      return { text: s.padMessage, tone: 'warn' }
+    case 'checking':
+      return { text: 'Looking for the ViGEmBus driver…', tone: 'info' }
+    case 'ready':
+      return { text: 'ViGEmBus is on this PC: a virtual Xbox controller is plugged in while you play with this profile.', tone: 'info' }
+    case 'on':
+      return { text: 'A virtual Xbox controller is plugged in: the game sees it like a real one.', tone: 'info' }
+    case 'demo':
+      return { text: 'Demo: the controller’s moves are written down; no controller is plugged in.', tone: 'info' }
+    default:
+      return { text: '', tone: 'info' }
+  }
+}
+
+export function fps(value: number): string {
+  return value >= 10 ? value.toFixed(0) : value.toFixed(1)
+}
+
+export function ms(value: number | null | undefined): string {
+  if (value == null) return '-'
+  return value >= 10 ? `${value.toFixed(0)} ms` : `${value.toFixed(1)} ms`
+}
+
+/** The stick's push from the middle, -1..1 each way, as the PSP reports it (0..255). */
+export function stickVector(lx: number, ly: number): [number, number] {
+  const axis = (v: number) => Math.max(-1, Math.min(1, (v - 128) / 127))
+  return [axis(lx), axis(ly)]
+}
+
+/** The PSP's 16-bit colour from 8-bit channels: its 5650 layout, red in the low five bits,
+ *  green in the middle six, blue in the high five (src-tauri/src/scale.rs, psp_colour). */
+export function pspColour(r: number, g: number, b: number): number {
+  return ((b >> 3) << 11) | ((g >> 2) << 5) | (r >> 3)
+}
+
+/** The PSP's 16-bit pixels (little endian, red in the low bits) into RGBA for a canvas. */
+export function pspToRgba(src: ArrayBuffer, out: Uint8ClampedArray): void {
+  const px = new Uint16Array(src)
+  const n = Math.min(px.length, out.length >> 2)
+  for (let i = 0; i < n; i++) {
+    const p = px[i]
+    const r = p & 31
+    const g = (p >> 5) & 63
+    const b = p >> 11
+    out[i * 4] = (r << 3) | (r >> 2)
+    out[i * 4 + 1] = (g << 2) | (g >> 4)
+    out[i * 4 + 2] = (b << 3) | (b >> 2)
+    out[i * 4 + 3] = 255
+  }
+}

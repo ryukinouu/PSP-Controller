@@ -1,0 +1,198 @@
+// What the Rust core sends (src-tauri/src/commands.rs, engine.rs, profiles.rs), as TypeScript.
+
+export type StickMode = 'keys' | 'mouse' | 'padLeft' | 'padRight' | 'off'
+export type Filter = 'area' | 'nearest'
+
+export interface Profile {
+  id: string
+  name: string
+  builtin: boolean
+  /** Button name -> what it presses (a key, a mouse button, a controller button; '' for nothing). */
+  buttons: Record<string, string>
+  /** SELECT held + button name -> what it presses. */
+  combos: Record<string, string>
+  stick: StickMode
+  /** What the stick does while SELECT is held (null: the same). */
+  selectStick: StickMode | null
+  /** Up, down, left, right. */
+  stickKeys: [string, string, string, string]
+  /** Percent, for the stick as keys. */
+  deadZone: number
+  /** Percent, for the mouse and the controller's sticks. */
+  analogDeadZone: number
+  mouseSpeed: number
+  /** 0..100. */
+  mouseAccel: number
+  minHoldMs: number
+  selectHoldMs: number
+  picture: boolean
+  sound: boolean
+  filter: Filter
+  fill: boolean
+  maxFps: number
+  notes: string
+}
+
+export type Choice = { kind: 'window'; program: string; title: string; folder?: string } | { kind: 'screen' } | { kind: 'test' }
+
+export interface KeyName {
+  code: string
+  label: string
+  group: 'key' | 'mouse' | 'pad'
+}
+
+/** A game's program and the profile it was last played with. */
+export interface Game {
+  key: string
+  program: string
+  folder: string
+  title: string
+  profile: string
+}
+
+export interface Setup {
+  profiles: Profile[]
+  builtinIds: string[]
+  changed: string[]
+  defaultId: string
+  current: string
+  choice: Choice | null
+  games: Game[]
+  keysOnlyToGame: boolean
+  keys: KeyName[]
+  buttons: string[]
+  version: string
+  demo: boolean
+  /** Where to get the ViGEmBus driver. */
+  vigemPage: string
+}
+
+export interface WindowInfo {
+  id: number
+  title: string
+  program: string
+  /** The program's folder's name. */
+  folder: string
+  pid: number
+  width: number
+  height: number
+  minimized: boolean
+}
+
+export interface HelloReply {
+  version: number
+  usbSpeed: number
+  model: number
+  session: number
+  appVersion: number
+  maxMessage: number
+  width: number
+  height: number
+  pixelFormat: number
+  audio: boolean
+  takeover: number
+}
+
+export interface Input {
+  seq: number
+  pspTimeUs: number
+  buttons: number
+  downs: number
+  lx: number
+  ly: number
+  flags: number
+  frameShown: number
+}
+
+export interface PspStats {
+  pspTimeUs: number
+  framesReceived: number
+  framesShown: number
+  bytesReceived: number
+  fpsX10: number
+  decodeUs: number
+  drawUs: number
+  audioMs: number
+  audioUnderruns: number
+  audioDropped: number
+  latencyMs: number
+  latencySamples: number
+  battery: number | null
+  flags: number
+  rxChunk: number
+  rxErrors: number
+}
+
+export interface TileCounts {
+  fill: number
+  rle: number
+  pal4: number
+  pal8: number
+  raw: number
+}
+
+export interface PcStats {
+  captureFps: number
+  sentFps: number
+  sourceWidth: number
+  sourceHeight: number
+  scaleMs: number
+  encodeMs: number
+  frameKb: number
+  mbPerS: number
+  tiles: TileCounts
+  soundPerS: number
+}
+
+export type Connection = 'searching' | 'noDriver' | 'otherMode' | 'connecting' | 'connected' | 'refused'
+
+/** The virtual Xbox controller (engine.rs, pad_state). */
+export type PadState = 'unused' | 'checking' | 'missing' | 'unsupported' | 'ready' | 'on' | 'error' | 'demo'
+
+export interface Status {
+  connection: Connection
+  message: string
+  demo: boolean
+  others: string[]
+  psp: HelloReply | null
+  pspStats: PspStats | null
+  pingMs: number | null
+  playing: boolean
+  profileId: string
+  choice: Choice | null
+  target: WindowInfo | null
+  targetNote: string
+  inFront: boolean
+  keysAllowed: boolean
+  pad: PadState
+  padMessage: string
+  input: Input
+  heldKeys: string[]
+  pictureOn: boolean
+  pictureError: string
+  soundOn: boolean
+  soundError: string
+  pc: PcStats
+  previewSeq: number
+  keyLog: string[]
+  driverBusy: boolean
+}
+
+/** The PSP's buttons (proto.rs, btn). */
+export const BTN: Record<string, number> = {
+  select: 0x0001,
+  start: 0x0008,
+  up: 0x0010,
+  right: 0x0020,
+  down: 0x0040,
+  left: 0x0080,
+  l: 0x0100,
+  r: 0x0200,
+  triangle: 0x1000,
+  circle: 0x2000,
+  cross: 0x4000,
+  square: 0x8000,
+}
+
+/** INPUTF_MENU: the PSP's own menu is open. */
+export const INPUT_MENU = 2

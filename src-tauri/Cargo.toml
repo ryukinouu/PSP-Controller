@@ -1,0 +1,82 @@
+[package]
+name = "psp-controller"
+version = "0.1.0"
+description = "PSP-Controller: play a PC game with the PSP in your hands, with its picture and sound on the PSP"
+authors = ["Mahir Hassan"]
+license = "LicenseRef-Proprietary"
+publish = false
+edition = "2021"
+rust-version = "1.93"
+
+[lib]
+name = "psp_controller_lib"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+# Compiles the PSP app's own C (the frame decoder, the button filter, the sound ring) for the
+# tests and the pretend PSP, so what is checked here is the code that runs on the PSP.
+cc = "1"
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The PSP over USB (WinUSB on Windows, usbfs on Linux, IOKit on macOS).
+nusb = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+# Key presses (SendInput), the game's picture (Windows Graphics Capture), its sound (process
+# loopback), the windows to choose from, the WinUSB setup and the other apps' marks.
+windows = { version = "0.62", features = [
+    "Foundation",
+    "Graphics",
+    "Graphics_Capture",
+    "Graphics_DirectX",
+    "Graphics_DirectX_Direct3D11",
+    "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Media_Audio",
+    "Win32_Media_KernelStreaming",
+    "Win32_Media_Multimedia",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_System_WinRT",
+    "Win32_System_WinRT_Direct3D11",
+    "Win32_System_WinRT_Graphics_Capture",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+windows-core = "0.62"
+# The virtual Xbox 360 controller, through the ViGEmBus driver when the player has it installed
+# (PSP-Controller never installs it). MIT.
+vigem-client = "0.1.4"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
+
+# The picture is scaled and encoded on every frame: keep the tests' builds quick at it too.
+[profile.dev.package."*"]
+opt-level = 2
+[profile.test]
+opt-level = 2
