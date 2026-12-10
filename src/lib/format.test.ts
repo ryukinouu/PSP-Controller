@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import {
+  crispNote,
   choiceLabel,
   connectionHint,
   connectionLabel,
@@ -75,6 +76,34 @@ test('the stick and the virtual controller are described', () => {
   assert.match(missing.text, /say yes to Windows/)
   assert.deepEqual(padNote(status('error', 'It broke.')), { text: 'It broke.', tone: 'warn' })
   assert.equal(padNote(status('on')).tone, 'info')
+})
+
+test('Crisp text says what it does, or that it is Pro and what is used meanwhile', () => {
+  const pro = (standing: 'none' | 'on' | 'expired' | 'unconfirmed', crispText = false) => ({ standing, crispText })
+  // Nothing to say while another filter is chosen.
+  assert.deepEqual(crispNote('area', pro('none')), { text: '', tone: 'info', about: false })
+  assert.equal(crispNote('nearest', pro('on', true)).text, '')
+  // Unlocked.
+  const on = crispNote('crisp', pro('on', true))
+  assert.equal(on.tone, 'info')
+  assert.match(on.text, /lettering and outlines are sharpened/)
+  assert.match(on.text, /supporting the project/)
+  // Locked, each way, always saying what the picture uses instead.
+  for (const [standing, words] of [
+    ['none', /Supporters switch it on in Raven Suite/],
+    ['expired', /paused/],
+    ['unconfirmed', /could not be confirmed/],
+    ['on', /renews it by itself within three days/],
+  ] as const) {
+    const note = crispNote('crisp', pro(standing))
+    assert.equal(note.tone, 'warn', standing)
+    assert.match(note.text, /^Crisp text is part of Raven Suite Pro, the thank-you for people who support the project\./, standing)
+    assert.match(note.text, words, standing)
+    assert.match(note.text, /Until then the picture is made smaller with Sharp \(area\)\.$/, standing)
+    assert.equal(note.about, standing === 'none', standing)
+  }
+  // A status from before Pro was known: locked, as without Pro.
+  assert.equal(crispNote('crisp', undefined).about, true)
 })
 
 test('the stick and the pixels convert', () => {

@@ -1,7 +1,9 @@
 // What the Rust core sends (src-tauri/src/commands.rs, engine.rs, profiles.rs), as TypeScript.
 
 export type StickMode = 'keys' | 'mouse' | 'padLeft' | 'padRight' | 'off'
-export type Filter = 'area' | 'nearest'
+/** How the picture is made smaller: area (exact averages), nearest, or crisp (Crisp text: area, then
+ *  sharpened; Raven Suite Pro). */
+export type Filter = 'area' | 'nearest' | 'crisp'
 
 export interface Profile {
   id: string
@@ -178,6 +180,18 @@ export interface Status {
   driverBusy: boolean
   /** The ViGEmBus setup started from the window: where it is. */
   vigemSetup: '' | 'downloading' | 'installing'
+  /** Raven Suite Pro on this PC (pro.rs). */
+  pro: ProStatus
+}
+
+/** none: never switched on here; on; expired: not renewed for 30 days; unconfirmed: an
+ *  entitlement that does not count on this PC. */
+export type ProStanding = 'none' | 'on' | 'expired' | 'unconfirmed'
+
+export interface ProStatus {
+  standing: ProStanding
+  /** Pro unlocks Crisp text (control.crisp-text). */
+  crispText: boolean
 }
 
 /** The PSP's buttons (proto.rs, btn). */

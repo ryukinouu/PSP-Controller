@@ -29,6 +29,8 @@ export const choose = (choice: Choice | null) => invoke<Setup>('choose', { choic
 export const forgetGame = (key: string) => invoke<Setup>('forget_game', { key })
 /** Opens ViGEmBus's download page in the browser (if the setup from the window fails). */
 export const openVigemPage = () => invoke<void>('open_vigem_page')
+/** Opens Raven Suite Pro's part of the website (raven-suite.com/#pro) in the browser. */
+export const openProPage = () => invoke<void>('open_pro_page')
 /** Downloads ViGEmBus 1.22.0 and installs it (Windows asks first); the sentence to show. */
 export const installVigem = () => invoke<string>('install_vigem')
 export const setPlaying = (on: boolean) => invoke<void>('set_playing', { on })

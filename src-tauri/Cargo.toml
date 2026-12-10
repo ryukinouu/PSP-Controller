@@ -1,6 +1,6 @@
 [package]
 name = "psp-controller"
-version = "0.1.1"
+version = "0.2.0"
 description = "PSP-Controller: play a PC game with the PSP in your hands, with its picture and sound on the PSP"
 authors = ["Mahir Hassan"]
 license = "LicenseRef-Proprietary"
@@ -22,8 +22,12 @@ tauri = { version = "2", features = [] }
 tauri-plugin-single-instance = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-# The ViGEmBus setup's checksum, before it is run (src/vigem_setup.rs).
+# The ViGEmBus setup's checksum, before it is run (src/vigem_setup.rs), and the device ID of
+# Raven Suite Pro's entitlement (src/pro.rs).
 sha2 = "0.11"
+# Raven Suite Pro: the entitlement's Ed25519 signature over base64url text (src/pro.rs).
+ed25519-dalek = "2"
+base64 = "0.22"
 # The PSP over USB (WinUSB on Windows, usbfs on Linux, IOKit on macOS).
 nusb = "0.2"
 

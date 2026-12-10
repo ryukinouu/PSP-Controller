@@ -163,6 +163,20 @@ pub fn forget_game(engine: State<'_, Engine>, key: String) -> Setup {
 #[tauri::command(async)]
 pub fn open_vigem_page() {
     crate::log!("opened ViGEmBus's page");
+    open_in_browser(VIGEM_PAGE);
+}
+
+/// Where Raven Suite Pro is explained: the Pro part of Raven Suite's website.
+pub const PRO_PAGE: &str = "https://raven-suite.com/#pro";
+
+/// Opens the website's Pro part in the browser (only that page).
+#[tauri::command(async)]
+pub fn open_pro_page() {
+    crate::log!("opened Raven Suite Pro's page");
+    open_in_browser(PRO_PAGE);
+}
+
+fn open_in_browser(url: &str) {
     #[cfg(windows)]
     {
         use windows::core::{w, HSTRING};
@@ -170,13 +184,13 @@ pub fn open_vigem_page() {
         use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
         // SAFETY: strings that live through the call; no window owns it.
         unsafe {
-            ShellExecuteW(None, w!("open"), &HSTRING::from(VIGEM_PAGE), None, None, SW_SHOWNORMAL);
+            ShellExecuteW(None, w!("open"), &HSTRING::from(url), None, None, SW_SHOWNORMAL);
         }
     }
     #[cfg(target_os = "macos")]
-    let _ = std::process::Command::new("open").arg(VIGEM_PAGE).spawn();
+    let _ = std::process::Command::new("open").arg(url).spawn();
     #[cfg(all(unix, not(target_os = "macos")))]
-    let _ = std::process::Command::new("xdg-open").arg(VIGEM_PAGE).spawn();
+    let _ = std::process::Command::new("xdg-open").arg(url).spawn();
 }
 
 #[tauri::command(async)]

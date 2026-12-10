@@ -4,7 +4,9 @@
 // drawn here. Nothing is sent anywhere. The address picks a scene and the profile in use:
 //   ?scene=playing (the default) | stopped | searching | driver | refused | menu | nopad
 //   &profile=keyboard-wasd (the default) | keyboard-arrows | gamepad | mouse | ...
-// (nopad: playing, with the gamepad's driver missing.)
+//   &pro=crisp (the default: Raven Suite Pro on, with Crisp text) | none | expired | unconfirmed | old
+//   &filter=crisp | area | bilinear | ... (the profile's scaling; the default: as it comes)
+// (nopad: playing, with the gamepad's driver missing. pro=old: Pro on, from before Crisp text.)
 
 import { pspColour } from './format.ts'
 import sampleJson from './sample-setup.json'
@@ -19,6 +21,8 @@ const setup: Setup = structuredClone(sample)
 setup.demo = false
 setup.current = query.get('profile') ?? 'keyboard-wasd'
 setup.choice = { kind: 'window', program: 'Starfall.exe', title: 'Starfall Tactics', folder: 'Starfall Tactics' }
+const filterQuery = query.get('filter')
+if (filterQuery) for (const p of setup.profiles) if (p.id === setup.current) p.filter = filterQuery as Profile['filter']
 setup.games = [{ key: 'starfall tactics\\starfall.exe', program: 'Starfall.exe', folder: 'Starfall Tactics', title: 'Starfall Tactics', profile: setup.current }]
 
 // Made-up games and programs.
@@ -32,6 +36,11 @@ const windows: WindowInfo[] = [
 let buttons = playingScene ? BTN.cross | BTN.right : 0
 let stick: [number, number] = playingScene ? [214, 128] : [128, 128]
 let playing = playingScene || scene === 'menu'
+const proQuery = query.get('pro') ?? 'crisp'
+const pro: Status['pro'] = {
+  standing: proQuery === 'crisp' || proQuery === 'old' ? 'on' : (['none', 'expired', 'unconfirmed'].includes(proQuery) ? proQuery : 'none') as Status['pro']['standing'],
+  crispText: proQuery === 'crisp',
+}
 /** The ViGEmBus setup, acted out (Install ViGEmBus in the nopad scene). */
 let vigemSetup: Status['vigemSetup'] = ''
 let vigemInstalled = false
@@ -133,6 +142,7 @@ function status(): Status {
     keyLog: [],
     driverBusy: false,
     vigemSetup,
+    pro,
   }
   return base
 }
@@ -194,6 +204,7 @@ export async function invoke<T>(command: string, args: Record<string, unknown> =
       setup.games = setup.games.filter((g) => g.key !== args.key)
       return answer(setup)
     case 'open_vigem_page':
+    case 'open_pro_page':
       return answer(null)
     case 'install_vigem':
       // The setup acted out: a download, Windows' question, and the driver found.

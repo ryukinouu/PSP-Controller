@@ -2,14 +2,17 @@
   // Where the picture comes from: any window (a game's window also picks the profile last used
   // with its program), the whole screen, or the test picture; whether the picture and the
   // sound go to the PSP, and how the picture is made to fit.
-  import { choiceLabel, gameLabel, windowLabel } from './format.ts'
+  import { openProPage } from './api.ts'
+  import { choiceLabel, crispNote, gameLabel, windowLabel } from './format.ts'
   import Icon from './Icon.svelte'
   import { app, choose, currentProfile, editProfile, refreshWindows, setKeysOnlyToGame } from './store.svelte.ts'
-  import type { Choice } from './types.ts'
+  import type { Choice, Filter } from './types.ts'
 
   const profile = $derived(currentProfile())
   const choice = $derived(app.setup?.choice ?? null)
   const s = $derived(app.status)
+  // Crisp text (Raven Suite Pro): what it does, or why the picture uses Sharp (area) meanwhile.
+  const crisp = $derived(profile ? crispNote(profile.filter, s?.pro) : null)
   const demo = $derived(!!app.setup?.demo)
   const same = (a: string, b: string | undefined) => a.toLowerCase() === (b ?? '').toLowerCase()
 
@@ -118,9 +121,10 @@
     <div class="line options">
       <label>
         <span>Scaling</span>
-        <select class="choice" value={profile.filter} onchange={(e) => editProfile((p) => (p.filter = e.currentTarget.value as 'area' | 'nearest'))}>
+        <select class="choice" value={profile.filter} onchange={(e) => editProfile((p) => (p.filter = e.currentTarget.value as Filter))}>
           <option value="area">Sharp (area)</option>
           <option value="nearest">Blocky (nearest)</option>
+          <option value="crisp">Crisp text (Pro)</option>
         </select>
       </label>
       <label>
@@ -132,6 +136,15 @@
         </select>
       </label>
     </div>
+    {#if crisp?.text}
+      <div class="pro-note" class:locked={crisp.tone === 'warn'}>
+        <span class="pill">Pro</span>
+        <p>{crisp.text}</p>
+        {#if crisp.about}
+          <button class="btn btn-ghost btn-s" onclick={() => void openProPage()}>About Pro</button>
+        {/if}
+      </div>
+    {/if}
   </section>
 {/if}
 
@@ -185,6 +198,39 @@
   .options {
     flex-wrap: wrap;
     gap: 16px;
+  }
+  .pro-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--text-2);
+    font-size: 12.5px;
+  }
+  .pro-note p {
+    flex: 1;
+    margin: 0;
+    line-height: 1.45;
+  }
+  .pro-note.locked p {
+    color: var(--text-3);
+  }
+  .pro-note .pill {
+    flex: none;
+    height: 20px;
+    padding: 0 8px;
+    border-color: transparent;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .pro-note .btn {
+    flex: none;
   }
   .options label {
     display: flex;

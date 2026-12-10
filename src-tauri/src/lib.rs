@@ -12,6 +12,7 @@ pub mod keys;
 pub mod logfile;
 pub mod mapping;
 pub mod pretend;
+pub mod pro;
 pub mod profiles;
 pub mod proto;
 pub mod psp;
@@ -160,6 +161,7 @@ pub fn run() {
             commands::choose,
             commands::forget_game,
             commands::open_vigem_page,
+            commands::open_pro_page,
             commands::set_playing,
             commands::setup_driver,
             commands::install_vigem,

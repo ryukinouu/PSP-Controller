@@ -145,6 +145,25 @@ columns of the game's picture, so thin lines and the letters in text boxes come 
 picture moves. A picture of about 16:9 fills the PSP's screen; other shapes keep theirs, with
 bars.
 
+**Crisp text** (Raven Suite Pro) is for games drawn at 1920 × 1080 or 1280 × 720, whose
+lettering the PSP's screen shows four or nearly three times smaller: strokes of two or three
+pixels each cover part of a PSP pixel, and the area filter averages them with the background
+into faint grey. Crisp text makes the picture smaller with the area filter, then sharpens it
+where it changes strongly (lettering, outlines, the edges of text boxes): each pixel there moves
+away from the average of its four neighbours, held to a little past their range. Flat colours
+stay exactly as they are, and soft gradients and faint texture are left alone, so a 3D scene
+does not turn grainy. On the tests' dialogue boxes (white lettering on dark blue and dark on
+parchment, from 1920 × 1080 and 1280 × 720) the lettering's contrast rises by about a quarter and
+its edges are some 50 to 65 % steeper; it costs about 1.3 ms a picture on top of the area filter
+(`src-tauri/src/scale.rs`). The price is a light fringe, a pixel wide, along dark lettering on a
+light box.
+
+Crisp text is part of Raven Suite Pro, the thank-you for people who support the project:
+supporters switch Pro on in Raven Suite, the app that installs PSP-Controller, and PSP-Controller
+finds it by itself (it reads the entitlement Raven Suite keeps, `src-tauri/src/pro.rs`, and never
+goes online for it). A profile can keep Crisp text chosen without Pro: the picture then uses
+Sharp (area), and the window says why.
+
 ## How it works
 
 ```

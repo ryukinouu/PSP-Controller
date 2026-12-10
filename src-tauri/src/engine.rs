@@ -176,6 +176,16 @@ pub struct Status {
     pub driver_busy: bool,
     /// The ViGEmBus setup the window started: "", "downloading" or "installing".
     pub vigem_setup: &'static str,
+    /// Raven Suite Pro on this PC.
+    pub pro: ProStatus,
+}
+
+/// Raven Suite Pro, for the window: how it stands, and whether it unlocks Crisp text.
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProStatus {
+    pub standing: crate::pro::Standing,
+    pub crisp_text: bool,
 }
 
 struct Session {
@@ -247,6 +257,8 @@ struct St {
     our_window: Option<u64>,
     driver_busy: bool,
     vigem_setup: &'static str,
+    /// Raven Suite Pro, as last looked (pro.rs; once a second).
+    pro: crate::pro::Pro,
     windows_at: Option<u64>,
     /// Counts changes made from the window (settings, playing), so the watcher knows when
     /// what it looked up with the lock let go is out of date.
@@ -263,6 +275,8 @@ struct Inner {
     /// The windows a game could be in (capture::list_windows; none in the demo).
     list_windows: fn() -> Vec<WindowInfo>,
     pad_maker: Option<PadMaker>,
+    /// Raven Suite Pro's entitlement file, looked at without the state's lock.
+    pro: Mutex<crate::pro::Watch>,
 }
 
 impl Inner {
@@ -339,6 +353,7 @@ impl Engine {
             our_window: None,
             driver_busy: false,
             vigem_setup: "",
+            pro: crate::pro::Pro::default(),
             windows_at: None,
             changes: 0,
         };
@@ -353,6 +368,7 @@ impl Engine {
             settings_path,
             list_windows,
             pad_maker,
+            pro: Mutex::new(crate::pro::Watch::new()),
         }))
     }
 
@@ -463,6 +479,7 @@ impl Engine {
             key_log: st.key_log.iter().cloned().collect(),
             driver_busy: st.driver_busy,
             vigem_setup: st.vigem_setup,
+            pro: ProStatus { standing: st.pro.standing, crisp_text: st.pro.unlocks(crate::pro::CRISP_TEXT) },
         }
     }
 
@@ -679,6 +696,10 @@ fn watcher(inner: Arc<Inner>) {
             }
             st.others = others;
         }
+        // Raven Suite Pro, once a second (a look at the file's modified time; read when it changed).
+        if last_look.is_none_or(|t| now >= t + 1000) {
+            look_at_pro(&inner);
+        }
         let refused = !inner.lock().others.is_empty();
 
         // The PSP.
@@ -747,6 +768,32 @@ fn watcher(inner: Arc<Inner>) {
     }
     for t in sessions {
         let _ = t.join();
+    }
+}
+
+/// Raven Suite Pro may have been switched on or off, or renewed, or have expired: the picture
+/// restarts with the right filter when what it unlocks changes (see `filter_for`).
+fn look_at_pro(inner: &Inner) {
+    let pro = inner.pro.lock().unwrap_or_else(|e| e.into_inner()).get().clone();
+    let mut st = inner.lock();
+    if st.pro != pro {
+        let crisp = pro.unlocks(crate::pro::CRISP_TEXT);
+        match pro.standing {
+            crate::pro::Standing::On => crate::log!("Raven Suite Pro: on{}", if crisp { ", with Crisp text" } else { ", without Crisp text (the hub has not renewed it since Crisp text came)" }),
+            crate::pro::Standing::None => crate::log!("Raven Suite Pro: not on this PC"),
+            crate::pro::Standing::Expired => crate::log!("Raven Suite Pro: paused (not renewed for 30 days)"),
+            crate::pro::Standing::Unconfirmed => crate::log!("Raven Suite Pro: the entitlement does not count on this PC"),
+        }
+        st.pro = pro;
+    }
+}
+
+/// The filter the picture is scaled with: the profile's, but Crisp text only while Raven Suite
+/// Pro unlocks it (else the area filter, which Crisp text starts from).
+fn filter_for(st: &St) -> crate::scale::Filter {
+    match st.profile.filter {
+        crate::scale::Filter::Crisp if !st.pro.unlocks(crate::pro::CRISP_TEXT) => crate::scale::Filter::Area,
+        f => f,
     }
 }
 
@@ -945,7 +992,7 @@ fn follow_game(inner: &Arc<Inner>, now: u64) {
                 Some(Choice::Test) => Some(TEST),
                 _ => st.target.as_ref().map(|t| Target::Window(t.id)),
             };
-            target.map(|target| SourceKey { target, max_fps: st.profile.max_fps, filter: st.profile.filter, fill: st.profile.fill })
+            target.map(|target| SourceKey { target, max_fps: st.profile.max_fps, filter: filter_for(st), fill: st.profile.fill })
         } else {
             None
         };
@@ -1055,8 +1102,12 @@ fn follow_game(inner: &Arc<Inner>, now: u64) {
                 Ok(c) if wanted => {
                     let what = if key.target == Target::Screen { "the main screen" } else { "the game's window" };
                     let filter = match key.filter {
+                        crate::scale::Filter::Area if st.profile.filter == crate::scale::Filter::Crisp => {
+                            "exact averages (the profile's Crisp text needs Raven Suite Pro)"
+                        }
                         crate::scale::Filter::Area => "exact averages",
                         crate::scale::Filter::Nearest => "nearest pixel",
+                        crate::scale::Filter::Crisp => "exact averages, sharpened for text (Crisp text)",
                     };
                     let fill = if key.fill { "filling the screen when the shape is close" } else { "keeping its shape" };
                     crate::log!("the picture: capturing {what}, up to {} a second, {filter}, {fill}", key.max_fps);

@@ -1,6 +1,6 @@
 // Words and numbers for the window, kept apart from the components so they can be tested.
 
-import type { Choice, KeyName, Profile, Status, StickMode, WindowInfo } from './types.ts'
+import type { Choice, Filter, KeyName, ProStatus, Profile, Status, StickMode, WindowInfo } from './types.ts'
 
 /** The PSP model from sceKernelGetModel(). */
 export function modelName(model: number): string {
@@ -170,6 +170,44 @@ export function padNote(s: Status): { text: string; tone: 'info' | 'warn' } {
       return { text: 'Demo: the controller’s moves are written down; no controller is plugged in.', tone: 'info' }
     default:
       return { text: '', tone: 'info' }
+  }
+}
+
+/** The line under Scaling while the profile asks for Crisp text: what it does, or, without Raven
+ *  Suite Pro, that it is Pro and what the picture uses instead. `about`: show the button that
+ *  opens Pro's page on the website. */
+export function crispNote(filter: Filter, pro: ProStatus | undefined): { text: string; tone: 'info' | 'warn'; about: boolean } {
+  if (filter !== 'crisp') return { text: '', tone: 'info', about: false }
+  if (pro?.crispText) {
+    return {
+      text: 'Crisp text: after the picture is made smaller, its lettering and outlines are sharpened, so the small text of a 1080p or 720p game stays readable on the PSP. Thank you for supporting the project.',
+      tone: 'info',
+      about: false,
+    }
+  }
+  const instead = ' Until then the picture is made smaller with Sharp (area).'
+  const lead = 'Crisp text is part of Raven Suite Pro, the thank-you for people who support the project.'
+  switch (pro?.standing) {
+    case 'expired':
+      return {
+        text: `${lead} Pro is paused: Raven Suite has not been able to check this PC's licence key for 30 days. Open Raven Suite once while the PC is online.${instead}`,
+        tone: 'warn',
+        about: false,
+      }
+    case 'unconfirmed':
+      return { text: `${lead} Raven Suite's Pro on this PC could not be confirmed: open Raven Suite and look at its Pro page.${instead}`, tone: 'warn', about: false }
+    case 'on':
+      return {
+        text: `${lead} Pro is on, but from before Crisp text came: Raven Suite renews it by itself within three days while the PC is online, and PSP-Controller then finds it.${instead}`,
+        tone: 'warn',
+        about: false,
+      }
+    default:
+      return {
+        text: `${lead} Supporters switch it on in Raven Suite, the app that installs PSP-Controller: open its Pro page and enter the key. PSP-Controller then finds it by itself.${instead}`,
+        tone: 'warn',
+        about: true,
+      }
   }
 }
 

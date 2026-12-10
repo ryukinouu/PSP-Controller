@@ -110,7 +110,7 @@ try {
   check('the demo says what it is', (await text()).includes('Demo: a pretend PSP'))
   check('the arrow keys are the profile at first', (await run(`document.querySelector('.profile select').value`)) === 'keyboard-arrows')
   const chips = await run(`[...document.querySelectorAll('.chip')].map((c) => c.innerText).join(' ')`)
-  check('its keys are drawn by the buttons', chips.startsWith('Shift Space ↑ ↓ ← → V Z C X Esc Enter'), chips)
+  check('its keys are drawn by the buttons', chips.startsWith('Shift Space ↑ ← ↓ → V X Z C Esc Enter'), chips)
 
   await run(`(() => { const s = document.querySelector('select[aria-label="The picture to send"]'); s.value = 'test'; s.dispatchEvent(new Event('change', { bubbles: true })) })()`)
   check('Start playing is there', await click('Start playing'))
@@ -150,16 +150,16 @@ try {
   check('SELECT + L presses neither Shift nor Esc', !log.includes('ShiftLeft') && !log.includes('Escape'), log)
 
   // A key changed in the profile is used at once.
-  await run(`document.querySelectorAll('.key')[4].click()`)
-  await until(`document.querySelector('.key.listening')`, 'a key slot waits for a key')
+  await run(`document.querySelectorAll('button.key')[4].click()`)
+  await until(`document.querySelector('button.key.listening')`, 'a key slot waits for a key')
   await run(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true }))`)
-  await until(`document.querySelectorAll('.key')[4].innerText === 'Enter'`, 'Cross is now Enter')
+  await until(`document.querySelectorAll('button.key')[4].innerText === 'Enter'`, 'Cross is now Enter')
   await press('cross', true)
   await until(`document.body.innerText.includes('Enter down')`, 'Cross presses Enter')
   await press('cross', false)
   await until(`document.body.innerText.includes('Enter up')`, 'and lets go of it')
   check('the changed profile can be put back', await click('Put back as it came'))
-  await until(`document.querySelectorAll('.key')[4].innerText === 'Z'`, 'Cross is Z again')
+  await until(`document.querySelectorAll('button.key')[4].innerText === 'Z'`, 'Cross is Z again')
 
   // The other profiles and back while playing (on the first real PSP the app hung here).
   const profile = async (id) => {
