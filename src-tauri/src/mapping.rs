@@ -516,7 +516,7 @@ impl Recorder {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::profiles::{gamepad, keyboard_arrows, keyboard_wasd, mouse};
+    use crate::profiles::{gamepad, keyboard_arrows, keyboard_wasd, mouse, mouse_wasd};
 
     fn input(buttons: u32, downs: u32) -> Input {
         Input { buttons, downs, ..Input::idle() }
@@ -744,6 +744,53 @@ mod tests {
         m.apply(&input(0, btn::R), 3000, &mut r);
         m.tick(3500, &mut r);
         assert_eq!(r.take(), ["wheel -1"]);
+    }
+
+    #[test]
+    fn the_3d_games_profile_walks_looks_and_clicks_at_once() {
+        let mut p = mouse_wasd();
+        p.mouse_speed = 1000;
+        let (mut m, mut r) = (Mapper::new(p), Recorder::default());
+        // Walking forward with R held: W and the left click.
+        let walking = btn::UP | btn::R;
+        m.apply(&input(walking, walking), 0, &mut r);
+        assert_eq!(r.take(), ["KeyW down", "MouseLeft down"]);
+        // The stick turns the view meanwhile (all the way right: 1000 px/s, 10 ms).
+        m.apply(&Input { lx: 255, buttons: walking, ..Input::idle() }, 10, &mut r);
+        assert_eq!(r.take(), ["move 10,0"], "W and the click stay down");
+        // A stick that rests a little off its middle turns nothing (its dead zone is 20 %).
+        m.apply(&Input { lx: 128 + 22, buttons: walking, ..Input::idle() }, 20, &mut r);
+        m.tick(120, &mut r);
+        assert!(r.take().is_empty());
+        m.apply(&input(0, 0), 200, &mut r);
+        assert_eq!(r.take(), ["KeyW up", "MouseLeft up"]);
+
+        // Triangle is the next item: the wheel, a notch down.
+        m.apply(&input(0, btn::TRIANGLE), 1000, &mut r);
+        m.tick(1500, &mut r);
+        assert_eq!(r.take(), ["wheel -1"]);
+
+        // With SELECT held, L and R turn the wheel and the D-pad is four more keys; SELECT's own
+        // key (Tab) is not pressed.
+        m.apply(&input(btn::SELECT, btn::SELECT), 2000, &mut r);
+        m.apply(&input(btn::SELECT | btn::L, btn::L), 2050, &mut r);
+        assert_eq!(r.take(), ["wheel +1"]);
+        m.apply(&input(btn::SELECT, 0), 2100, &mut r);
+        m.apply(&input(btn::SELECT | btn::LEFT, btn::LEFT), 2150, &mut r);
+        assert_eq!(r.take(), ["KeyR down"], "R, not A");
+        m.apply(&input(0, 0), 2300, &mut r);
+        assert_eq!(r.take(), ["KeyR up"]);
+        m.tick(3000, &mut r);
+        assert!(r.take().is_empty(), "no Tab after a combination");
+
+        // Alone again, L is the right click and SELECT is Tab.
+        m.apply(&input(btn::L, btn::L), 4000, &mut r);
+        m.apply(&input(0, 0), 4100, &mut r);
+        assert_eq!(r.take(), ["MouseRight down", "MouseRight up"]);
+        m.apply(&input(btn::SELECT, btn::SELECT), 5000, &mut r);
+        m.apply(&input(0, 0), 5100, &mut r);
+        m.tick(5200, &mut r);
+        assert_eq!(r.take(), ["Tab down", "Tab up"]);
     }
 
     #[test]

@@ -182,6 +182,16 @@ try {
   await sleep(60)
   await press('l', false)
   await until(`document.querySelector('.log .keys')?.innerText.includes('wheel +1')`, 'L turns the wheel up')
+  // The mouse with W A S D, for 3D games: R is the left click, Triangle turns the wheel down.
+  await profile('mouse-wasd')
+  await press('r', true)
+  await until(`document.querySelector('.log .keys')?.innerText.includes('MouseLeft down')`, 'R is the left click')
+  await press('r', false)
+  await until(`document.querySelector('.log .keys')?.innerText.includes('MouseLeft up')`, 'and lets go of it')
+  await press('triangle', true)
+  await sleep(60)
+  await press('triangle', false)
+  await until(`document.querySelector('.log .keys')?.innerText.includes('wheel -1')`, 'Triangle turns the wheel down')
   await profile('keyboard-arrows')
   await until(`document.querySelector('.chip')?.innerText === 'Shift'`, 'the arrow keys are back')
 
@@ -205,6 +215,7 @@ try {
     'profile: Keyboard: WASD',
     'profile: Gamepad: Xbox controller',
     'profile: Mouse',
+    'profile: Mouse and WASD: 3D games',
     'profile: Keyboard: arrow keys',
     'stopped playing',
   ]
@@ -227,7 +238,13 @@ try {
 } finally {
   child.kill()
   await sleep(500)
-  rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+  // WebView2's own programs can hold the folder a little longer, on a busy computer above all:
+  // one left behind among the temporary files is no failure.
+  try {
+    rmSync(work, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 })
+  } catch {
+    console.log(`(left behind: ${work})`)
+  }
 }
 console.log(failures === 0 ? 'All checks passed.' : `${failures} checks failed.`)
 process.exit(failures === 0 ? 0 : 1)

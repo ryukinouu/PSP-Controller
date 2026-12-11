@@ -68,7 +68,7 @@ that the PC stopped, that no window is chosen, or the game's picture.
 A profile says what each PSP button presses (a key, a mouse button, the mouse wheel or a button
 of the virtual Xbox controller), what the stick does (four keys, the mouse pointer, the
 controller's left or right stick, or nothing, and something else while SELECT is held), and
-whether the picture and the sound go to the PSP. Four come with the app as starting points;
+whether the picture and the sound go to the PSP. Five come with the app as starting points;
 change anything by clicking it in the window and pressing the key (or choosing a mouse button,
 the wheel, a controller button or nothing). A built-in profile you changed can be put back as it
 came; **New profile** makes a copy of the one in use, for a game of your own.
@@ -79,20 +79,22 @@ came; **New profile** makes a copy of the one in use, for a game of your own.
 | **Keyboard: WASD** | PC games played with the keyboard: W A S D, Space, Esc, Shift, Tab, Q, E |
 | **Gamepad: Xbox controller** | Games that read only a gamepad: a virtual Xbox 360 controller |
 | **Mouse** | Games and menus played with the mouse: the stick moves the pointer, buttons click |
+| **Mouse and WASD: 3D games** | 3D games played with the mouse and the keyboard, such as Minecraft: the stick looks around, the D-pad walks, R and L click |
 
-| PSP | Keyboard: arrow keys | Keyboard: WASD | Gamepad | Mouse |
-|---|---|---|---|---|
-| D-pad | ↑ ↓ ← → | W S A D | D-pad | ↑ ↓ ← → |
-| Stick | ↑ ↓ ← → | W S A D | Left stick; with SELECT held, the right stick | The pointer |
-| Cross | Z | Space | A | Left click |
-| Circle | X | Esc | B | Right click |
-| Square | C | Shift | X | Space |
-| Triangle | V | Tab | Y | Enter |
-| L / R | Shift / Space | Q / E | LB / RB | Wheel up / down |
-| START | Enter | Esc | Start | Esc |
-| SELECT | Esc | M | Back | Tab |
-| SELECT + L / R | Q / W | R / F | LT / RT | |
-| SELECT + Square / Triangle | | | Left / right stick click | |
+| PSP | Keyboard: arrow keys | Keyboard: WASD | Gamepad | Mouse | Mouse and WASD |
+|---|---|---|---|---|---|
+| D-pad | ↑ ↓ ← → | W S A D | D-pad | ↑ ↓ ← → | W S A D |
+| Stick | ↑ ↓ ← → | W S A D | Left stick; with SELECT held, the right stick | The pointer | The view (the mouse) |
+| Cross | Z | Space | A | Left click | Space |
+| Circle | X | Esc | B | Right click | Shift |
+| Square | C | Shift | X | Space | E |
+| Triangle | V | Tab | Y | Enter | Wheel down |
+| L / R | Shift / Space | Q / E | LB / RB | Wheel up / down | Right click / left click |
+| START | Enter | Esc | Start | Esc | Esc |
+| SELECT | Esc | M | Back | Tab | Tab |
+| SELECT + L / R | Q / W | R / F | LT / RT | | Wheel up / down |
+| SELECT + Square / Triangle | | | Left / right stick click | | |
+| SELECT + D-pad ↑ ↓ ← → | | | | | F, Q, R, middle click |
 
 SELECT is a button of its own when tapped, and its key is held while SELECT is held alone (after
 0.4 s). Held with another button, SELECT makes that button press a second key: a profile can give
@@ -135,6 +137,16 @@ With the stick on **Mouse**, it moves the pointer: past a small dead zone, slowl
 little and at the profile's speed when pushed all the way. **Acceleration** sets how much finer
 the small pushes are. Buttons can be the left, right and middle clicks, and the wheel (one notch
 when pressed, then on while held).
+
+**Mouse and WASD** is the mouse for 3D games, where it turns the view: the stick looks around
+and the D-pad walks, as the mouse and W A S D do, with the left click on R and the right click
+on L. Its keys are the ones such games mostly take (in Minecraft: Space jumps, Shift sneaks, E
+is the inventory, the wheel changes the item in hand, Q drops it, F swaps hands, the middle
+click picks a block); change any that a game has elsewhere. The stick is faster than the
+**Mouse** profile's, with finer small pushes and a wider dead zone, so that a stick resting a
+little off its middle does not turn the view. How far a push turns also depends on the game's
+mouse sensitivity: set **Pointer speed** or the game's own setting to taste. The stick and the
+D-pad are both under the left thumb, so walking and turning take turns.
 
 ### The picture's scaling
 
@@ -299,7 +311,8 @@ window, never pressed.
   channel order; scaling (exact averages, flat colours stay exact, 16:9 fills the screen, other
   shapes get bars); the mapping (presses, releases, held keys, the shortest press, SELECT taps,
   holds and combinations, the stick's dead zone without chatter, the mouse's dead zone, speed
-  and acceleration, the wheel, the gamepad's buttons, triggers and both sticks, SELECT + stick,
+  and acceleration, the wheel, walking, looking and clicking at once with the 3D games' profile,
+  the gamepad's buttons, triggers and both sticks, SELECT + stick,
   profile changes and the PSP's menu letting go of everything and putting the controller at
   rest); the controller's buttons against XInput's; the PSP app's button filter and its sound ring (C,
   compiled for the PC); settings (games remembered with their profiles, and a file of the first
@@ -315,7 +328,8 @@ window, never pressed.
 - **The built program** (`npm run e2e`): connects to the pretend PSP, shows the test picture on
   it with its colours the right way round, presses Cross and sees Z go down and the PSP's
   square turn white, SELECT + L, changing a key and putting the profile back, changing profiles
-  while playing (the gamepad's A and its rest, the mouse wheel), Stop, and the log of it all.
+  while playing (the gamepad's A and its rest, the mouse wheel, the 3D games' left click), Stop,
+  and the log of it all.
 - **The PSP app** in PPSSPP: every screen, the menu, and a picture decoded and drawn by the PSP
   app itself (compared pixel for pixel). Each screen is also compared with PPSSPP's own picture
   of its window, which reads the PSP's pixels as the PSP does: colours the wrong way round fail.

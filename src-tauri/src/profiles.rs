@@ -1,8 +1,9 @@
 //! Profiles: what each PSP button presses (a key, a mouse button, a button of a virtual Xbox
 //! controller), what the stick does, and whether the game's picture and sound go to the PSP.
-//! Four starting points come with the app (keyboard with the arrow keys, keyboard with WASD, a
-//! gamepad, the mouse), for any game; the player changes them or makes their own from them
-//! (settings.rs keeps them, and which profile each game was played with).
+//! Five starting points come with the app (keyboard with the arrow keys, keyboard with WASD, a
+//! gamepad, the mouse, the mouse with WASD for 3D games), for any game; the player changes them
+//! or makes their own from them (settings.rs keeps them, and which profile each game was played
+//! with).
 
 use std::collections::BTreeMap;
 
@@ -259,8 +260,53 @@ pub fn mouse() -> Profile {
     }
 }
 
+/// The stick looks around (it moves the mouse) and the D-pad walks with W A S D, for 3D games
+/// played with the mouse and the keyboard, such as Minecraft. The clicks are on the shoulders,
+/// under a finger whatever the thumbs are doing: R the left click (attack, mine, shoot), L the
+/// right click (use, place, aim). The rest are the keys such games mostly take: Space
+/// jumps, Shift sneaks or runs, E opens the inventory or uses, the wheel changes what is held,
+/// Esc is the menu. With SELECT held, L and R turn the wheel both ways and the D-pad gives four
+/// more keys (F, Q, R, the middle click). The stick is faster than the pointer profile's, since
+/// it turns a view instead of crossing a screen, with finer small pushes for aiming and a wider
+/// dead zone, as a stick that rests a little off its middle would turn the view by itself.
+pub fn mouse_wasd() -> Profile {
+    Profile {
+        id: "mouse-wasd".into(),
+        name: "Mouse and WASD: 3D games".into(),
+        builtin: true,
+        buttons: map(&[
+            ("up", "KeyW"),
+            ("down", "KeyS"),
+            ("left", "KeyA"),
+            ("right", "KeyD"),
+            ("cross", "Space"),
+            ("circle", "ShiftLeft"),
+            ("square", "KeyE"),
+            ("triangle", "WheelDown"),
+            ("l", "MouseRight"),
+            ("r", "MouseLeft"),
+            ("start", "Escape"),
+            ("select", "Tab"),
+        ]),
+        combos: map(&[("l", "WheelUp"), ("r", "WheelDown"), ("up", "KeyF"), ("down", "KeyQ"), ("left", "KeyR"), ("right", "MouseMiddle")]),
+        stick: StickMode::Mouse,
+        stick_keys: ["KeyW".into(), "KeyS".into(), "KeyA".into(), "KeyD".into()],
+        analog_dead_zone: 20,
+        mouse_speed: 1400,
+        mouse_accel: 40,
+        notes: "For 3D games played with the mouse and W, A, S, D, such as Minecraft. The stick looks around (it moves \
+                the mouse) and the D-pad walks; R is the left click and L the right click. Cross is Space (jump), Circle \
+                Shift, Square E, Triangle the wheel down (the next item), START Esc and SELECT Tab. With SELECT held, L \
+                and R turn the wheel up and down, and the D-pad's up, down, left and right are F, Q, R and the middle \
+                click. If looking around is too fast or too slow, change Pointer speed, or the mouse sensitivity in \
+                the game."
+            .into(),
+        ..Profile::default()
+    }
+}
+
 pub fn builtins() -> Vec<Profile> {
-    vec![keyboard_arrows(), keyboard_wasd(), gamepad(), mouse()]
+    vec![keyboard_arrows(), keyboard_wasd(), gamepad(), mouse(), mouse_wasd()]
 }
 
 impl Profile {
@@ -340,7 +386,7 @@ mod tests {
         let wasd = keyboard_wasd();
         assert_eq!((wasd.key_for("up"), wasd.key_for("cross"), wasd.key_for("circle")), ("KeyW", "Space", "Escape"));
         assert_eq!(wasd.stick_keys, ["KeyW", "KeyS", "KeyA", "KeyD"]);
-        assert!(!arrows.uses_pad() && !wasd.uses_pad() && !mouse().uses_pad());
+        assert!(!arrows.uses_pad() && !wasd.uses_pad() && !mouse().uses_pad() && !mouse_wasd().uses_pad());
 
         let pad = gamepad();
         assert!(pad.uses_pad());
@@ -353,6 +399,14 @@ mod tests {
         let m = mouse();
         assert_eq!(m.stick, StickMode::Mouse);
         assert_eq!((m.key_for("cross"), m.key_for("circle"), m.key_for("l")), ("MouseLeft", "MouseRight", "WheelUp"));
+
+        // The 3D games' one: the mouse on the stick, W A S D on the D-pad, the clicks on R and L.
+        let look = mouse_wasd();
+        assert_eq!(look.stick, StickMode::Mouse);
+        assert_eq!((look.key_for("up"), look.key_for("down"), look.key_for("left"), look.key_for("right")), ("KeyW", "KeyS", "KeyA", "KeyD"));
+        assert_eq!((look.key_for("r"), look.key_for("l")), ("MouseLeft", "MouseRight"));
+        assert_eq!((look.key_for("cross"), look.key_for("start")), ("Space", "Escape"));
+        assert!(look.mouse_speed > m.mouse_speed, "a view is turned faster than a pointer is moved");
 
         // One controller button anywhere is enough to want the controller.
         let mut k = keyboard_arrows();

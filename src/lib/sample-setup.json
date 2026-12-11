@@ -170,13 +170,61 @@
       "fill": true,
       "maxFps": 60,
       "notes": "The stick moves the pointer, slowly when pushed a little and fast when pushed all the way; Cross is the left click, Circle the right click, L and R turn the wheel. The D-pad is the arrow keys, Square Space, Triangle Enter, START Esc and SELECT Tab."
+    },
+    {
+      "id": "mouse-wasd",
+      "name": "Mouse and WASD: 3D games",
+      "builtin": true,
+      "buttons": {
+        "circle": "ShiftLeft",
+        "cross": "Space",
+        "down": "KeyS",
+        "l": "MouseRight",
+        "left": "KeyA",
+        "r": "MouseLeft",
+        "right": "KeyD",
+        "select": "Tab",
+        "square": "KeyE",
+        "start": "Escape",
+        "triangle": "WheelDown",
+        "up": "KeyW"
+      },
+      "combos": {
+        "down": "KeyQ",
+        "l": "WheelUp",
+        "left": "KeyR",
+        "r": "WheelDown",
+        "right": "MouseMiddle",
+        "up": "KeyF"
+      },
+      "stick": "mouse",
+      "selectStick": null,
+      "stickKeys": [
+        "KeyW",
+        "KeyS",
+        "KeyA",
+        "KeyD"
+      ],
+      "deadZone": 50,
+      "analogDeadZone": 20,
+      "mouseSpeed": 1400,
+      "mouseAccel": 40,
+      "minHoldMs": 34,
+      "selectHoldMs": 400,
+      "picture": true,
+      "sound": true,
+      "filter": "area",
+      "fill": true,
+      "maxFps": 60,
+      "notes": "For 3D games played with the mouse and W, A, S, D, such as Minecraft. The stick looks around (it moves the mouse) and the D-pad walks; R is the left click and L the right click. Cross is Space (jump), Circle Shift, Square E, Triangle the wheel down (the next item), START Esc and SELECT Tab. With SELECT held, L and R turn the wheel up and down, and the D-pad's up, down, left and right are F, Q, R and the middle click. If looking around is too fast or too slow, change Pointer speed, or the mouse sensitivity in the game."
     }
   ],
   "builtinIds": [
     "keyboard-arrows",
     "keyboard-wasd",
     "gamepad",
-    "mouse"
+    "mouse",
+    "mouse-wasd"
   ],
   "changed": [],
   "defaultId": "keyboard-arrows",
@@ -810,7 +858,7 @@
     "start",
     "select"
   ],
-  "version": "0.2.3",
+  "version": "0.3.0",
   "demo": true,
   "vigemPage": "https://github.com/nefarius/ViGEmBus/releases/latest"
 }

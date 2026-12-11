@@ -284,7 +284,7 @@ mod tests {
         let back = Settings::load(&path);
         assert_eq!(back, s);
         let all = back.all_profiles();
-        assert_eq!(all.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["keyboard-arrows", "keyboard-wasd", "gamepad", "mouse", "my-game"]);
+        assert_eq!(all.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["keyboard-arrows", "keyboard-wasd", "gamepad", "mouse", "mouse-wasd", "my-game"]);
         assert_eq!(all[0].key_for("cross"), "Enter");
         assert_eq!(back.new_id("My Game!"), "my-game-2");
         assert_eq!(back.game_for("mygame.EXE", "my game").map(|g| g.profile.as_str()), Some("my-game"));
