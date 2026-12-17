@@ -1,0 +1,24 @@
+# pctlusb.prx exports
+PSP_BEGIN_EXPORTS
+
+PSP_EXPORT_START(syslib, 0, 0x8000)
+PSP_EXPORT_FUNC(module_start)
+PSP_EXPORT_FUNC(module_stop)
+PSP_EXPORT_VAR(module_info)
+PSP_EXPORT_END
+
+# Called by the app (user mode), as system calls.
+PSP_EXPORT_START(pctlusb, 0, 0x4001)
+PSP_EXPORT_FUNC(pctlStart)
+PSP_EXPORT_FUNC(pctlStop)
+PSP_EXPORT_FUNC(pctlGetStatus)
+PSP_EXPORT_FUNC(pctlPostInput)
+PSP_EXPORT_FUNC(pctlSend)
+PSP_EXPORT_FUNC(pctlRecvSubmit)
+PSP_EXPORT_FUNC(pctlRecvWait)
+PSP_EXPORT_FUNC(pctlRecvCancel)
+PSP_EXPORT_FUNC(pctlSetBacklight)
+PSP_EXPORT_FUNC(pctlSystemButtons)
+PSP_EXPORT_END
+
+PSP_END_EXPORTS
