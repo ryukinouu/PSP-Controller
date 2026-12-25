@@ -2,7 +2,7 @@ name: Pro release
 
 # Builds PSP-Controller's Pro version: the same jobs as release.yml, with the files of pro/
 # built in and their tests run with the others. For a tag vX.Y.Z it publishes the programs as
-# control-vX.Y.Z in the private ryukinouu/raven-suite-pro-releases, which Raven Suite installs
+# control-vX.Y.Z in ryukinouu/raven-suite-pro-releases, which Raven Suite installs
 # from once Pro is on.
 #
 # Only on a tag, or when started by hand (which builds and tests without publishing). Nothing
