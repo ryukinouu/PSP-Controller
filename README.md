@@ -177,7 +177,8 @@ a quarter. The price is a light fringe, a pixel wide, along dark lettering on a 
 
 Downscaling is part of Raven Suite Pro, the thank-you for people who support the project, and
 comes in PSP-Controller's Pro version: supporters switch Pro on in Raven Suite, the app that
-installs PSP-Controller, and Raven Suite installs the Pro version in this one's place. A
+installs PSP-Controller, and Raven Suite installs the Pro version in this one's place. Its source is in
+[`pro/`](pro/README.md), under the same licence as the rest of this repository. A
 profile can keep Downscaling chosen without it: the picture then uses Sharp (area), and the
 window says why.
 

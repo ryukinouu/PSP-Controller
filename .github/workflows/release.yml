@@ -26,6 +26,9 @@ jobs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+      - name: The base version (pro/ is left out)
+        shell: bash
+        run: rm -rf pro
       # A tag vX.Y.Z builds version X.Y.Z, which package.json, Cargo.toml and tauri.conf.json
       # have to say too.
       - name: Version
@@ -58,6 +61,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: The base version (pro/ is left out)
+        shell: bash
+        run: rm -rf pro
       - name: Build (PSPSDK in Docker)
         run: |
           mkdir -p out/psp
@@ -83,6 +89,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: The base version (pro/ is left out)
+        shell: bash
+        run: rm -rf pro
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -177,6 +186,9 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      - name: The base version (pro/ is left out)
+        shell: bash
+        run: rm -rf pro
       - uses: actions/download-artifact@v4
         with:
           name: psp
@@ -240,6 +252,9 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - name: The base version (pro/ is left out)
+        shell: bash
+        run: rm -rf pro
       - uses: actions/download-artifact@v4
         with:
           name: psp
@@ -306,6 +321,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: The base version (pro/ is left out)
+        shell: bash
+        run: rm -rf pro
       - uses: actions/download-artifact@v4
         with:
           path: dist
